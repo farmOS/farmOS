@@ -47,7 +47,7 @@ abstract class CategorizeBase extends EntityActionBase {
    */
   public function executeMultiple(array $entities) {
     /** @var \Drupal\Core\Entity\EntityInterface[] $entities */
-    $this->tempStoreFactory->get('entity_categorize_confirm')->set((string) $this->currentUser->id(), $entities);
+    $this->tempStoreFactory->get('entity_categorize_confirm')->set($this->currentUser->id() . ':' . $this->getPluginDefinition()['type'], $entities);
   }
 
   /**
