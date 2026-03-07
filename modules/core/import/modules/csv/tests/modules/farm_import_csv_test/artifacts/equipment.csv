@@ -1,4 +1,4 @@
-name,parents,notes,flags,archived,equipment type,manufacturer,model,serial number,id tag,id tag type,id tag location
-Old tractor,,Inherited from Grandpa,"priority, review",yes,Tractor,,,,12345,,
-New tractor,,Purchased recently,monitor,,Tractor,,,,67890,eid,trunk
-Baler,Test parent,Makes big bales,,,,New Idea,483 Round Baler,1234567890,,,
+name,parents,notes,categories,flags,archived,equipment type,manufacturer,model,serial number,id tag,id tag type,id tag location
+Old tractor,,Inherited from Grandpa,Category 1,"priority, review",yes,Tractor,,,,12345,,
+New tractor,,Purchased recently,"Category 1, Category 2",monitor,,Tractor,,,,67890,eid,trunk
+Baler,Test parent,Makes big bales,,,,,New Idea,483 Round Baler,1234567890,,,
