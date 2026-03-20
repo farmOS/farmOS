@@ -23,6 +23,7 @@ class FilterFormatTest extends KernelTestBase {
   protected static $modules = [
     'filter',
     'farm_format',
+    'markdown',
     'system',
     'user',
   ];
@@ -50,9 +51,7 @@ class FilterFormatTest extends KernelTestBase {
     $filters = $format->get('filters');
     ksort($filters);
     $this->assertSame([
-      'filter_autop',
-      'filter_html',
-      'filter_url',
+      'markdown',
     ], array_keys($filters));
     foreach ($filters as $id => $filter) {
       $this->assertSame($id, $filter['id']);
@@ -60,9 +59,7 @@ class FilterFormatTest extends KernelTestBase {
     }
 
     // Verify the filter weights.
-    $this->assertSame(-10, $filters['filter_html']['weight']);
-    $this->assertSame(0, $filters['filter_autop']['weight']);
-    $this->assertSame(0, $filters['filter_url']['weight']);
+    $this->assertSame(0, $filters['markdown']['weight']);
   }
 
   /**
@@ -72,39 +69,39 @@ class FilterFormatTest extends KernelTestBase {
     return [
       'plain' => [
         'Hello world',
-        "<p>Hello world</p>\n",
+        '<p>Hello world</p>',
       ],
       'newlines' => [
         "Line one\nLine two\n\nParagraph two",
-        "<p>Line one<br />\nLine two</p>\n<p>Paragraph two</p>\n",
+        "<p>Line one\nLine two</p>\n<p>Paragraph two</p>",
       ],
       'allowed_tags' => [
         'Some <em>em</em> and <strong>strong</strong> text.',
-        "<p>Some <em>em</em> and <strong>strong</strong> text.</p>\n",
+        '<p>Some <em>em</em> and <strong>strong</strong> text.</p>',
       ],
-      'disallowed_tags' => [
-        'A <div>div</div> and a <span>span</span> here.',
-        "<p>A div and a span here.</p>\n",
+      'raw_html' => [
+        '<div class="note">Some note content</div>',
+        '<div class="note">Some note content</div>',
       ],
       'script_tag' => [
         'Before <script>alert(1)</script>after',
-        "<p>Before alert(1)after</p>\n",
+        '<p>Before &lt;script&gt;alert(1)&lt;/script&gt;after</p>',
       ],
       'bare_url' => [
         'Visit https://example.com now',
-        "<p>Visit <a href=\"https://example.com\">https://example.com</a> now</p>\n",
+        '<p>Visit <a href="https://example.com">https://example.com</a> now</p>',
       ],
       'long_url' => [
         'See http://example.com/' . str_repeat('a', 100) . ' end',
-        "<p>See <a href=\"http://example.com/" . str_repeat('a', 100) . '">http://example.com/' . str_repeat('a', 52) . "…</a> end</p>\n",
+        '<p>See <a href="http://example.com/' . str_repeat('a', 100) . '">http://example.com/' . str_repeat('a', 100) . '</a> end</p>',
       ],
       'image' => [
         '<img src="a.png" data-entity-type="file" data-entity-uuid="01234567-89ab-cdef-0123-456789abcdef">',
-        "<p><img src=\"a.png\" data-entity-type=\"file\" data-entity-uuid=\"01234567-89ab-cdef-0123-456789abcdef\"></p>\n",
+        '<img src="a.png">',
       ],
       'heading_id' => [
         '<h2 id="jump-section">Heading</h2>',
-        "<h2 id=\"jump-section\">Heading</h2>\n",
+        '<h2 id="jump-section">Heading</h2>',
       ],
     ];
   }
