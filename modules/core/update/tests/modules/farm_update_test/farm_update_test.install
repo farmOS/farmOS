@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * @file
+ * Update hook implementations for the farm_update_test module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * A no-op update hook for testing.
+ */
+function farm_update_test_update_8001() {
+
+}

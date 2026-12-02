@@ -39,6 +39,7 @@ the abandoned `oomphinc/composer-installers-extender` project:
 ### Fixed
 
 - [Update entity type definitions in key_value store #1091](https://github.com/farmOS/farmOS/pull/1091)
+- [Defer managed config rebuild when there are pending updates #1125](https://github.com/farmOS/farmOS/pull/1125)
 
 ## [4.0.13] 2026-11-27
 
