@@ -103,6 +103,64 @@ class FilterFormatTest extends KernelTestBase {
         '<h2 id="jump-section">Heading</h2>',
         '<h2 id="jump-section">Heading</h2>',
       ],
+
+      // Markdown formatting.
+      'md_heading' => [
+        '## Heading two',
+        '<h2>Heading two</h2>',
+      ],
+      'md_heading_h1' => [
+        '# Heading one',
+        'Heading one',
+      ],
+      'md_bold_italic' => [
+        'Some **bold** and *italic* text',
+        '<p>Some <strong>bold</strong> and <em>italic</em> text</p>',
+      ],
+      'md_strike' => [
+        'Some ~~struck~~ text',
+        '<p>Some <del>struck</del> text</p>',
+      ],
+      'md_blockquote' => [
+        '> quoted text',
+        "<blockquote>\n<p>quoted text</p>\n</blockquote>",
+      ],
+      'md_link' => [
+        '[example](https://example.com)',
+        '<p><a href="https://example.com">example</a></p>',
+      ],
+      'md_image' => [
+        '![Alt text](image.png)',
+        '<p><img src="image.png" alt="Alt text"></p>',
+      ],
+      'md_ordered_list' => [
+        "1. item one\n2. item two",
+        "<ol>\n<li>item one</li>\n<li>item two</li>\n</ol>",
+      ],
+      'md_unordered_list' => [
+        "- item one\n- item two",
+        "<ul>\n<li>item one</li>\n<li>item two</li>\n</ul>",
+      ],
+      'md_task_list' => [
+        "- [ ] todo item\n- [x] done item",
+        "<ul>\n<li><input disabled type=\"checkbox\"> todo item</li>\n<li><input checked disabled type=\"checkbox\"> done item</li>\n</ul>",
+      ],
+      'md_table' => [
+        "a | b\n--- | ---\n1 | 2",
+        "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>",
+      ],
+      'md_fenced_code' => [
+        "Text before\n\n```\ncode block line\n```\n\nText after",
+        "<p>Text before</p>\n<pre><code>code block line\n</code></pre>\n<p>Text after</p>",
+      ],
+      'md_hard_break' => [
+        "Line one  \nLine two",
+        "<p>Line one<br>\nLine two</p>",
+      ],
+      'md_hr' => [
+        '---',
+        '<hr>',
+      ],
     ];
   }
 
