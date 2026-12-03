@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\farm_format\Kernel;
 
+use Drupal\Core\Form\FormState;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\filter\Entity\FilterFormat;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -16,6 +18,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 #[Group('farm')]
 #[RunTestsInSeparateProcesses]
 class FilterFormatTest extends KernelTestBase {
+
+  use UserCreationTrait;
 
   /**
    * {@inheritdoc}
@@ -34,6 +38,7 @@ class FilterFormatTest extends KernelTestBase {
   protected function setUp(): void {
     parent::setUp();
     $this->installConfig(['farm_format']);
+    $this->installEntitySchema('user');
   }
 
   /**
@@ -171,6 +176,40 @@ class FilterFormatTest extends KernelTestBase {
   public function testFilteredText(string $text, string $expected): void {
     $markup = $this->processText($text);
     $this->assertSame($expected, (string) $markup);
+  }
+
+  /**
+   * Test that text_format elements show icon link to cheat sheet.
+   */
+  public function testMarkdownCheatSheetLink(): void {
+    $user = $this->createUser(['use text format default']);
+    $this->setCurrentUser($user);
+    $form = $this->buildTextFormatForm('default');
+    $html = (string) \Drupal::service('renderer')->renderInIsolation($form);
+    $this->assertStringContainsString('<svg', $html);
+    $this->assertStringContainsString('Markdown formatting is supported', $html);
+    $this->assertStringContainsString('https://www.markdownguide.org/cheat-sheet/', $html);
+    $this->assertStringNotContainsString('filter/tips', $html);
+  }
+
+  /**
+   * Builds and processes a form with a single text_format element.
+   */
+  protected function buildTextFormatForm(string $format_id) {
+    $form = [
+      'text' => [
+        '#type' => 'text_format',
+        '#format' => $format_id,
+        '#title' => 'Test',
+      ],
+    ];
+    $form_state = new FormState();
+    $form_state->setRequestMethod('POST');
+    $form_state->setCached();
+    $form_builder = \Drupal::formBuilder();
+    $form_builder->prepareForm('farm_format_help_text', $form, $form_state);
+    $form_builder->processForm('farm_format_help_text', $form, $form_state);
+    return $form;
   }
 
   /**
