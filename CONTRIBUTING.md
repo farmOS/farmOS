@@ -65,6 +65,37 @@ registered username to participate.
 
 **[#farmOS IRC channel on OFTC](https://webchat.oftc.net/?channels=#farmOS)**
 
+## Code
+
+Code contributions are welcome!
+
+The first step is to figure out where they belong. farmOS is a modular platform
+and many features can be built in add-on modules instead of directly in the
+"core" codebase. If you are unsure where to start, create a topic in the
+[community forum](https://farmOS.discourse.group) or ask in the
+[#farmOS chat](https://farmOS.org/community/chat/).
+
+Minor changes and bug fixes to farmOS core can be opened as GitHub pull
+requests. Larger changes should always be proposed in a forum topic first, so
+that they can be discussed by the community. Pull requests should include a
+description of what is changing and why, along with relevant context and/or
+links to issues or discussions.
+
+### Contributor expectations
+
+farmOS core contributors are expected to understand and explain the changes
+that they propose and respond to feedback during and after the review process.
+Shared code is shared responsibility.
+
+### LLM-assisted contribution policy
+
+farmOS follows
+[Drupal's policy for AI-assisted contributions](https://www.drupal.org/docs/develop/issues/issue-procedures-and-etiquette/policy-on-the-use-of-ai-when-contributing-to-drupal).
+Contributor expectations are the same regardless of the tools that are used.
+Commits that are substantively written with the help of a large language model
+must disclose that with an `Assisted-by: [model]` annotation at the bottom of
+the relevant commit message.
+
 ## Documentation, Tutorials, Presentations, etc
 
 One of the best ways to help is by helping others. New users learn farmOS by
