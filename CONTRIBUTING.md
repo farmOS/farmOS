@@ -17,7 +17,7 @@ world about farmOS!
 ## Questions, Feature requests, Bug reports, etc
 
 If you have questions, ideas for new features, or if you find bugs, you can
-can start a public thread to discuss/develop/debug them.
+start a public thread to discuss/develop/debug them.
 
 *farmOS comprises multiple projects and modules, across different codebases,
 each with their own issue queues and roadmaps, so if you are unsure where to
