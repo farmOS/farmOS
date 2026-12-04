@@ -142,6 +142,10 @@ class InventoryTest extends FarmBrowserTestBase {
     // Send request.
     $response = $this->request('GET', Url::fromUri($asset_uri), $request_options);
 
+    // Wait for the worker's post-response JSON:API cache write; if it
+    // lands after the test's invalidations, the next request serves stale data.
+    sleep(1);
+
     // Return the decoded JSON response from the body.
     return Json::decode((string) $response->getBody());
   }
