@@ -131,12 +131,18 @@ class InventoryTest extends FarmBrowserTestBase {
    *   The entity to request.
    *
    * @return array
-   *   The json-decoded response.
+   *   The JSON-decoded response.
    */
   protected function requestApiEntity(EntityInterface $entity) {
+
+    // Build options and URI.
     $request_options[RequestOptions::HEADERS]['Accept'] = 'application/vnd.api+json';
     $asset_uri = "base://api/{$entity->getEntityType()->id()}/{$entity->bundle()}/{$entity->uuid()}";
+
+    // Send request.
     $response = $this->request('GET', Url::fromUri($asset_uri), $request_options);
+
+    // Return the decoded JSON response from the body.
     return Json::decode((string) $response->getBody());
   }
 
