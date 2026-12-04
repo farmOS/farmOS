@@ -23,6 +23,10 @@ documentation on farmOS.org: https://farmOS.org/hosting/install
 If you would like to pay for hosting, [Farmier](https://farmier.com) provides
 affordable options for individual farms and organizations.
 
+To deploy farmOS on your own server with [Appdonia](https://appdonia.com):
+
+[![Deploy on Appdonia](https://appdonia.com/images/badges/deploy-on-appdonia.svg)](https://appdonia.com/self-host/farmos)
+
 ## MAINTAINERS
 
 Current maintainers:
