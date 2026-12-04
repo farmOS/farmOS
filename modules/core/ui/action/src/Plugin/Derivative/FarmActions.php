@@ -57,6 +57,15 @@ class FarmActions extends DeriverBase implements ContainerDeriverInterface {
       'plan',
     ];
 
+    // Get the IDs of exposed entity actions, and load the corresponding
+    // action config entities.
+    $exposed_action_ids = $this->moduleHandler->invokeAll('farm_exposed_entity_actions');
+    $this->moduleHandler->alter('farm_exposed_entity_actions', $exposed_action_ids);
+    /** @var \Drupal\system\Entity\Action[] $entity_actions */
+    $entity_actions = $this->entityTypeManager->getStorage('action')->loadMultiple(array_filter($exposed_action_ids, function ($id) {
+      return is_string($id);
+    }));
+
     // Iterate through the farmOS entity types.
     foreach ($farm_types as $type) {
 
@@ -83,12 +92,6 @@ class FarmActions extends DeriverBase implements ContainerDeriverInterface {
       }
 
       // Generate action links for exposed entity action.
-      $exposed_action_ids = $this->moduleHandler->invokeAll('farm_exposed_entity_actions');
-      $this->moduleHandler->alter('farm_exposed_entity_actions', $exposed_action_ids);
-      /** @var \Drupal\system\Entity\Action[] $entity_actions */
-      $entity_actions = $this->entityTypeManager->getStorage('action')->loadMultiple(array_filter($exposed_action_ids, function ($id) {
-        return is_string($id);
-      }));
       foreach ($entity_actions as $action) {
         if (!($action->getPlugin() instanceof EntityActionBase && $action->getPluginDefinition()['type'] == $type)) {
           continue;
