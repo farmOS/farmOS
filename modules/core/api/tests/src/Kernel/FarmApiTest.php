@@ -6,6 +6,7 @@ namespace Drupal\Tests\farm_api\Kernel;
 
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Session\AnonymousUserSession;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\asset\Entity\AssetInterface;
@@ -222,6 +223,29 @@ class FarmApiTest extends KernelTestBase {
     $data = $this->assertApiRequest('/api/asset/test/' . $asset_id, 'DELETE');
     $data = $this->assertApiRequest('/api/asset/test');
     $this->assertCount(0, $data['data']);
+  }
+
+  /**
+   * Test anonymous farmOS API requests.
+   */
+  public function testAnonymousApi() {
+
+    // Set the current user to anonymous.
+    $this->setCurrentUser(new AnonymousUserSession());
+
+    // Test that user information is not exposed to anonymous users.
+    // Drupal core includes user names in JSON:API output by default, so we
+    // override that behavior to prevent this. This causes the `data` array to
+    // be empty, and adds an "omitted" message to `meta` instead.
+    // @see \Drupal\user\UserAccessControlHandler::checkAccess()
+    // @see \Drupal\farm_api\Hook\ApiHooks::userAccess()
+    $this->createUser([], 'xyz');
+    $data = $this->assertApiRequest('/api/user/user');
+    $this->assertEmpty($data['data']);
+    $json_data = Json::encode($data);
+    $this->assertStringNotContainsString('xyz', strtolower($json_data));
+    $this->assertNotEmpty($data['meta']);
+    $this->assertEquals('Some resources have been omitted because of insufficient authorization.', $data['meta']['omitted']['detail']);
   }
 
   /**

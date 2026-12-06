@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\farm_api\Hook;
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -90,6 +91,19 @@ class ApiHooks {
     return [
       JsonApiFilter::AMONG_ALL => AccessResult::allowedIfHasPermissions($account, $permissions, 'OR'),
     ];
+  }
+
+  /**
+   * Implements hook_user_access().
+   */
+  #[Hook('user_access')]
+  public function userAccess(EntityInterface $entity, $operation, AccountInterface $account) {
+
+    // Require "access user profiles" permission to view user display names.
+    if ($entity->getEntityTypeId() == 'user' && $operation == 'view label' && !$account->hasPermission('access user profiles')) {
+      return AccessResult::forbidden()->cachePerPermissions();
+    }
+    return AccessResult::neutral();
   }
 
 }

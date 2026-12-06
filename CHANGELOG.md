@@ -40,6 +40,7 @@ the abandoned `oomphinc/composer-installers-extender` project:
 
 - [Update entity type definitions in key_value store #1091](https://github.com/farmOS/farmOS/pull/1091)
 - [Defer managed config rebuild when there are pending updates #1125](https://github.com/farmOS/farmOS/pull/1125)
+- [Require "access user profiles" permission to view user display names #1129](https://github.com/farmOS/farmOS/pull/1129)
 
 ## [4.0.13] 2026-11-27
 
