@@ -83,6 +83,7 @@ class FarmApiTest extends KernelTestBase {
     $this->installEntitySchema('plan');
     $this->installEntitySchema('quantity');
     $this->installEntitySchema('taxonomy_term');
+    $this->installEntitySchema('user');
     $this->installConfig([
       'farm_api_test',
       'farm_log_asset',
