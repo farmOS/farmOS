@@ -141,7 +141,9 @@ abstract class FarmApiOauthTestBase extends FarmApiTest {
     }
     $request = Request::create($endpoint, $method, [], [], [], [], $content);
     $request->headers->set('Accept', 'application/vnd.api+json');
-    $request->headers->set('Authorization', 'Bearer ' . $this->assertGetAccessToken());
+    if (isset($this->user)) {
+      $request->headers->set('Authorization', 'Bearer ' . $this->assertGetAccessToken());
+    }
     $request->headers->set('Content-Type', 'application/vnd.api+json');
     $response = $http_kernel->handle($request);
     if (is_null($expected_response)) {

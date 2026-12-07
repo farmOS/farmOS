@@ -31,7 +31,7 @@ class FarmApiTest extends KernelTestBase {
   /**
    * The user.
    *
-   * @var \Drupal\user\UserInterface
+   * @var \Drupal\user\UserInterface|null
    */
   protected $user;
 
