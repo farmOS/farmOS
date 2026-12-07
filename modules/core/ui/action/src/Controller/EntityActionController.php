@@ -4,16 +4,23 @@ declare(strict_types=1);
 
 namespace Drupal\farm_ui_action\Controller;
 
+use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\system\Entity\Action;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 /**
  * Entity action controller.
  */
 class EntityActionController extends ControllerBase {
+
+  public function __construct(
+    protected CsrfTokenGenerator $csrfToken,
+  ) {}
 
   /**
    * Checks access for a specific entity action plugin.
@@ -39,11 +46,18 @@ class EntityActionController extends ControllerBase {
    *   The entity.
    * @param \Drupal\system\Entity\Action $action
    *   The action.
+   * @param \Symfony\Component\HttpFoundation\Request $request
+   *   The request.
    *
    * @return \Symfony\Component\HttpFoundation\RedirectResponse
    *   The redirect response.
    */
-  public function execute(EntityInterface $entity, Action $action): RedirectResponse {
+  public function execute(EntityInterface $entity, Action $action, Request $request): RedirectResponse {
+
+    // Verify the CSRF token from the entity action link.
+    if (!$this->csrfToken->validate($request->query->get('_token'), (string) $entity->id())) {
+      throw new AccessDeniedHttpException();
+    }
 
     // Execute the action.
     $action->execute([$entity]);
