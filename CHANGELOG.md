@@ -5,7 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.5.13] 2026-12-09
+
+### This is the last release of farmOS v3!
+
+farmOS v3 is officially end-of-life on December 9th, 2026.
+
+**Update to farmOS v4 to continue receiving new features, bug fixes, and
+security updates!**
+
+farmOS follows
+[Drupal's core release cycle](https://www.drupal.org/about/core/policies/core-release-cycles/schedule).
+farmOS v3 is built on Drupal 10, which is also end-of-life today. farmOS v4 is
+built on Drupal 11, which is supported until early-December 2028.
+
+This release does not contain any new features or bug fixes. It is provided only
+to update dependencies to their latest versions at the time of packaging.
 
 ## [3.5.12] 2026-11-27
 
@@ -533,7 +548,7 @@ farmOS 2.x release notes are available in the 2.x branch's
 farmOS 1.x release notes are available in the
 [farmOS releases on Drupal.org](https://www.drupal.org/project/farm/releases?version=7.x-1).
 
-[Unreleased]: https://github.com/farmOS/farmOS/compare/3.5.12...3.x
+[3.5.13]: https://github.com/farmOS/farmOS/releases/tag/3.5.13
 [3.5.12]: https://github.com/farmOS/farmOS/releases/tag/3.5.12
 [3.5.11]: https://github.com/farmOS/farmOS/releases/tag/3.5.11
 [3.5.10]: https://github.com/farmOS/farmOS/releases/tag/3.5.10
