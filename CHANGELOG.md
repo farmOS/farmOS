@@ -29,12 +29,17 @@ the abandoned `oomphinc/composer-installers-extender` project:
 ### Added
 
 - [Add support for Markdown in long text fields (asset/log notes, term description, etc) #1072](https://github.com/farmOS/farmOS/pull/1072)
+- [Show entity action buttons on canonical entity pages as action links #1092](https://github.com/farmOS/farmOS/pull/1092)
 
 ### Changed
 
 - [Update Drupal core to 11.4 #1096](https://github.com/farmOS/farmOS/pull/1096)
 - [Require plan records to reference a plan #1094](https://github.com/farmOS/farmOS/pull/1094)
 - [Allow referencing multiple genetic fathers in birth quick form #1101](https://github.com/farmOS/farmOS/pull/1101)
+- Asset "Add log: [type]" action link buttons were consolidated into a single
+  "Add log" button (see [#1092](https://github.com/farmOS/farmOS/pull/1092))
+- Asset "Move" button (under current location) removed in favor of action link
+  button (see [#1092](https://github.com/farmOS/farmOS/pull/1092))
 
 ### Deprecated
 
