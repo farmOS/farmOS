@@ -268,6 +268,12 @@ jobs:
       # This avoids race conditions when trying to automatically install it in concurrently run tests.
         if: matrix.dbms == 'pgsql'
         run: docker compose exec -T db psql -U farm -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm;'
+      - name: Create the SQLite test database directory
+      # The SQLite3 test database is created by the tests, but its directory
+      # must exist first: a failed first connection during a kernel test boot
+      # causes "No schema for ..." errors.
+        if: matrix.dbms == 'sqlite'
+        run: docker compose exec -T www mkdir -p /opt/drupal/web/sites/default/files
       - name: Run PHPUnit tests
         run: docker compose exec -T www ${{ matrix.test_cmd }} /opt/drupal/web/profiles/farm
       - name: Test Drush site install with all modules
