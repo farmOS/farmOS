@@ -13,7 +13,7 @@
         "mikey179/vfsstream": "^1.6.11",
         "palantirnet/drupal-rector": "^0.21.0",
         "phpstan/extension-installer": "^1.4.3",
-        "phpcompatibility/php-compatibility": "^9",
+        "phpcompatibility/php-compatibility": "^10",
         "phpstan/phpstan": "2.3.3",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpunit/phpunit": "^11.5.3",
