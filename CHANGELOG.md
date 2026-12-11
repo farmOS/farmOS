@@ -337,6 +337,10 @@ more information, see https://github.com/farmOS/farmOS/pull/881.
 
 - [Remove default country from farm settings form #840](https://github.com/farmOS/farmOS/pull/840)
 
+### Added
+
+- [Display a warning if there are outstanding database updates #838](https://github.com/farmOS/farmOS/pull/838)
+
 ### Fixed
 
 - [Remove data_table from existing plan_record entity type definition #829](https://github.com/farmOS/farmOS/pull/829)
