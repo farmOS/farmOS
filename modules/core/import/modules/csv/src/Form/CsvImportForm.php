@@ -14,6 +14,7 @@ use Drupal\Core\KeyValueStore\KeyValueFactoryInterface;
 use Drupal\Core\StringTranslation\TranslationManager;
 use Drupal\Core\TempStore\PrivateTempStoreFactory;
 use Drupal\file\FileUsage\FileUsageInterface;
+use Drupal\file\Upload\FormFileUploader;
 use Drupal\migrate\MigrateMessage;
 use Drupal\migrate\Plugin\MigrationInterface;
 use Drupal\migrate\Plugin\MigrationPluginManager;
@@ -38,6 +39,7 @@ class CsvImportForm extends FormBase {
     protected TranslationManager $translationManager,
     protected FileUsageInterface $fileUsage,
     protected PrivateTempStoreFactory $tempStoreFactory,
+    protected FormFileUploader $fileUploader,
   ) {}
 
   /**
@@ -93,7 +95,7 @@ class CsvImportForm extends FormBase {
 
     // Save the uploaded file.
     $validators = ['FileExtension' => ['extensions' => 'csv']];
-    $file = file_save_upload('source_file', $validators, $directory, 0, FileExists::Rename);
+    $file = $this->fileUploader->saveFormUploadedFiles('source_file', $validators, $directory, 0, FileExists::Rename);
 
     if (isset($file)) {
       // File upload was attempted.
