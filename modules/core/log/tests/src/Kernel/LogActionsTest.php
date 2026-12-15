@@ -29,13 +29,6 @@ class LogActionsTest extends KernelTestBase {
   ];
 
   /**
-   * The action manager.
-   *
-   * @var \Drupal\Core\Action\ActionManager
-   */
-  protected $actionManager;
-
-  /**
    * {@inheritdoc}
    */
   protected function setUp(): void {
