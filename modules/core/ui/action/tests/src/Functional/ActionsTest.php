@@ -154,9 +154,8 @@ class ActionsTest extends FarmBrowserTestBase {
 
     // Test that executing a simple test action with a valid token works as
     // expected and redirects back to the asset.
-    $base_url = 'http://www/';
     $this->drupalGet('/asset/' . $asset->id() . '/action/test_action', ['query' => ['_token' => $token]]);
-    $this->assertEquals($base_url . 'asset/' . $asset->id(), $this->getSession()->getCurrentUrl());
+    $this->assertSession()->addressEquals('asset/' . $asset->id());
     $asset = \Drupal::entityTypeManager()->getStorage('asset')->load($asset->id());
     $this->assertEquals(TRUE, $asset->get('archived')->value);
 
@@ -202,9 +201,9 @@ class ActionsTest extends FarmBrowserTestBase {
     // and redirects back to the asset.
     $token = $this->getActionCsrfToken('/asset/' . $asset->id() . '/action/test_action_confirm');
     $this->drupalGet('/asset/' . $asset->id() . '/action/test_action_confirm', ['query' => ['_token' => $token]]);
-    $this->assertEquals($base_url . 'asset/test_action_confirm?destination=/asset/1', $this->getSession()->getCurrentUrl());
+    $this->assertSession()->addressEquals('asset/test_action_confirm?destination=/asset/' . $asset->id());
     $this->getSession()->getPage()->pressButton('Confirm');
-    $this->assertEquals($base_url . 'asset/' . $asset->id(), $this->getSession()->getCurrentUrl());
+    $this->assertSession()->addressEquals('asset/' . $asset->id());
     $asset = \Drupal::entityTypeManager()->getStorage('asset')->load($asset->id());
     $this->assertEquals(TRUE, $asset->get('archived')->value);
 
