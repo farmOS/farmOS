@@ -51,6 +51,9 @@ function farm_install_config() {
 
   // Only allow admins to register new users.
   \Drupal::configFactory()->getEditable('user.settings')->set('register', 'admin_only')->save();
+
+  // Set the default Markdown parser to commonmark.
+  \Drupal::configFactory()->getEditable('markdown.settings')->set('default_parser', 'commonmark')->save();
 }
 
 /**
