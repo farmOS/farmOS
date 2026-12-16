@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.1.0] 2026-12-16
+
 This release updates Drupal core to 11.4, which introduces a change to some
 normalization method signatures. If you maintain a module that extends any of
 the Drupal core or farmOS normalization classes, you may need to update your
@@ -406,7 +408,8 @@ farmOS 2.x release notes are available in the 2.x branch's
 farmOS 1.x release notes are available in the
 [farmOS releases on Drupal.org](https://www.drupal.org/project/farm/releases?version=7.x-1).
 
-[Unreleased]: https://github.com/farmOS/farmOS/compare/4.0.13...4.x
+[Unreleased]: https://github.com/farmOS/farmOS/compare/4.1.0...4.x
+[4.1.0]: https://github.com/farmOS/farmOS/releases/tag/4.1.0
 [4.0.13]: https://github.com/farmOS/farmOS/releases/tag/4.0.13
 [4.0.12]: https://github.com/farmOS/farmOS/releases/tag/4.0.12
 [4.0.11]: https://github.com/farmOS/farmOS/releases/tag/4.0.11
