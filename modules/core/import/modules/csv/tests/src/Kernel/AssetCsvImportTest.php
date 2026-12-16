@@ -200,17 +200,17 @@ class AssetCsvImportTest extends CsvImportTestBase {
       $this->assertEquals($expected_values[$id]['archived'], $asset->get('archived')->value);
 
       // Confirm that categories are set.
-      if (!empty($expected_values[$id]['categories'])) {
-        foreach ($asset->get('category')->referencedEntities() as $category) {
-          $this->assertTrue(in_array($category->label(), $expected_values[$id]['categories']));
-        }
+      $categories = $asset->get('category')->referencedEntities();
+      $this->assertEquals(count($expected_values[$id]['categories']), count($categories));
+      foreach ($categories as $category) {
+        $this->assertContains($category->label(), $expected_values[$id]['categories']);
       }
 
       // Confirm that flags are set.
-      if (!empty($expected_values[$id]['flags'])) {
-        foreach ($asset->get('flag') as $flag) {
-          $this->assertTRUE(in_array($flag->getValue()['value'], $expected_values[$id]['flags']));
-        }
+      $flags = $asset->get('flag');
+      $this->assertEquals(count($expected_values[$id]['flags']), count($flags));
+      foreach ($flags as $flag) {
+        $this->assertContains($flag->getValue()['value'], $expected_values[$id]['flags']);
       }
 
       // Confirm revision message is set.
