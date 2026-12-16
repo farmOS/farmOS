@@ -164,7 +164,16 @@ class CategorizeActionForm extends ConfirmFormBase {
     // Filter out entities the user doesn't have access to.
     $inaccessible_entities = [];
     $accessible_entities = [];
-    foreach ($this->entities as $entity) {
+    $storage = $this->entityTypeManager->getStorage($this->entityType->id());
+    foreach ($this->entities as $queued_entity) {
+      // Reload the entity from storage so that the latest state is
+      // categorized, rather than the state that was queued for
+      // categorization.
+      /** @var \Drupal\Core\Entity\ContentEntityInterface|null $entity */
+      $entity = $storage->load($queued_entity->id());
+      if (!$entity) {
+        continue;
+      }
       if (!$entity->access('update', $this->currentUser())) {
         $inaccessible_entities[] = $entity;
         continue;
