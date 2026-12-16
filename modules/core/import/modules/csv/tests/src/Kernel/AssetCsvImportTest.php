@@ -23,6 +23,8 @@ class AssetCsvImportTest extends CsvImportTestBase {
    */
   protected static $modules = [
     'entity',
+    'farm_asset_category',
+    'farm_category',
     'farm_entity',
     'farm_equipment',
     'farm_equipment_type',
@@ -52,6 +54,12 @@ class AssetCsvImportTest extends CsvImportTestBase {
     // Add an asset to test parent relationship.
     $asset = Asset::create(['name' => 'Test parent', 'type' => 'equipment']);
     $asset->save();
+
+    // Create asset categories.
+    $term = Term::create(['name' => 'Category 1', 'vid' => 'asset_category']);
+    $term->save();
+    $term = Term::create(['name' => 'Category 2', 'vid' => 'asset_category']);
+    $term->save();
   }
 
   /**
@@ -89,6 +97,9 @@ class AssetCsvImportTest extends CsvImportTestBase {
         ],
         'parents' => [],
         'notes' => 'Inherited from Grandpa',
+        'categories' => [
+          'Category 1',
+        ],
         'flags' => [
           'priority',
           'review',
@@ -110,6 +121,10 @@ class AssetCsvImportTest extends CsvImportTestBase {
         ],
         'parents' => [],
         'notes' => 'Purchased recently',
+        'categories' => [
+          'Category 1',
+          'Category 2',
+        ],
         'flags' => [
           'monitor',
         ],
@@ -130,6 +145,7 @@ class AssetCsvImportTest extends CsvImportTestBase {
           'Test parent',
         ],
         'notes' => 'Makes big bales',
+        'categories' => [],
         'flags' => [],
         'archived' => FALSE,
       ],
@@ -183,11 +199,18 @@ class AssetCsvImportTest extends CsvImportTestBase {
       $this->assertEquals('default', $asset->get('notes')->first()->format);
       $this->assertEquals($expected_values[$id]['archived'], $asset->get('archived')->value);
 
+      // Confirm that categories are set.
+      $categories = $asset->get('category')->referencedEntities();
+      $this->assertEquals(count($expected_values[$id]['categories']), count($categories));
+      foreach ($categories as $category) {
+        $this->assertContains($category->label(), $expected_values[$id]['categories']);
+      }
+
       // Confirm that flags are set.
-      if (!empty($expected_values[$id]['flags'])) {
-        foreach ($asset->get('flag') as $flag) {
-          $this->assertTRUE(in_array($flag->getValue()['value'], $expected_values[$id]['flags']));
-        }
+      $flags = $asset->get('flag');
+      $this->assertEquals(count($expected_values[$id]['flags']), count($flags));
+      foreach ($flags as $flag) {
+        $this->assertContains($flag->getValue()['value'], $expected_values[$id]['flags']);
       }
 
       // Confirm revision message is set.

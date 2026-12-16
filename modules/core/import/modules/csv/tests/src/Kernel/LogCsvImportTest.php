@@ -23,6 +23,7 @@ class LogCsvImportTest extends CsvImportTestBase {
    */
   protected static $modules = [
     'farm_activity',
+    'farm_category',
     'farm_harvest',
     'farm_id_tag',
     'farm_land',
@@ -189,15 +190,15 @@ class LogCsvImportTest extends CsvImportTestBase {
       $this->assertEquals($expected_values[$id]['notes'], $log->get('notes')->value);
       $this->assertInstanceOf(TextLongItem::class, $log->get('notes')->first());
       $this->assertEquals('default', $log->get('notes')->first()->format);
-      if (!empty($expected_values[$id]['categories'])) {
-        foreach ($log->get('category')->referencedEntities() as $category) {
-          $this->assertTrue(in_array($category->label(), $expected_values[$id]['categories']));
-        }
+      $categories = $log->get('category')->referencedEntities();
+      $this->assertEquals(count($expected_values[$id]['categories']), count($categories));
+      foreach ($categories as $category) {
+        $this->assertContains($category->label(), $expected_values[$id]['categories']);
       }
-      if (!empty($expected_values[$id]['flags'])) {
-        foreach ($log->get('flag') as $flag) {
-          $this->assertTRUE(in_array($flag->getValue()['value'], $expected_values[$id]['flags']));
-        }
+      $flags = $log->get('flag');
+      $this->assertEquals(count($expected_values[$id]['flags']), count($flags));
+      foreach ($flags as $flag) {
+        $this->assertContains($flag->getValue()['value'], $expected_values[$id]['flags']);
       }
       $this->assertEquals($expected_values[$id]['status'], $log->get('status')->value);
       $this->assertEquals($expected_values[$id]['test_string'], $log->get('test_string')->value);

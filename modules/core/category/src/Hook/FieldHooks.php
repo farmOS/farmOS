@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Drupal\farm_log_category\Hook;
+namespace Drupal\farm_category\Hook;
 
 use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -10,7 +10,7 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\farm_field\FarmFieldFactoryInterface;
 
 /**
- * Field hook implementations for farm_log_category.
+ * Field hook implementations for farm_category.
  */
 class FieldHooks {
 
@@ -25,15 +25,16 @@ class FieldHooks {
    */
   #[Hook('entity_base_field_info')]
   public function entityBaseFieldInfo(EntityTypeInterface $entity_type) {
-    // Add category base field to all log types.
+
+    // Add category base field to all asset and log types.
     $fields = [];
-    if ($entity_type->id() == 'log') {
+    if (in_array($entity_type->id(), ['asset', 'log'])) {
       $category_info = [
         'type' => 'entity_reference',
-        'label' => $this->t('Log category'),
-        'description' => $this->t('Use this to organize your logs into categories for easier searching and filtering later.'),
+        'label' => $this->t('Category'),
+        'description' => $this->t('Use this to organize your records into categories for easier searching and filtering later.'),
         'target_type' => 'taxonomy_term',
-        'target_bundle' => 'log_category',
+        'target_bundle' => $entity_type->id() . '_category',
         'multiple' => TRUE,
         'weight' => [
           'view' => 80,
