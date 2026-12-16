@@ -53,6 +53,12 @@ the abandoned `oomphinc/composer-installers-extender` project:
 - [Defer managed config rebuild when there are pending updates #1125](https://github.com/farmOS/farmOS/pull/1125)
 - [Require "access user profiles" permission to view user display names #1129](https://github.com/farmOS/farmOS/pull/1129)
 
+### Security
+
+- Update Drupal core to
+  [11.4.15](https://www.drupal.org/project/drupal/releases/11.4.15) for
+  [SA-CORE-2026-020](https://www.drupal.org/sa-core-2026-020).
+
 ## [4.0.13] 2026-11-27
 
 ### Security
