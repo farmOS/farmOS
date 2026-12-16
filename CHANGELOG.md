@@ -28,6 +28,7 @@ the abandoned `oomphinc/composer-installers-extender` project:
 
 ### Added
 
+- [Add an asset category field #1057](https://github.com/farmOS/farmOS/pull/1057)
 - [Add support for Markdown in long text fields (asset/log notes, term description, etc) #1072](https://github.com/farmOS/farmOS/pull/1072)
 - [Show entity action buttons on canonical entity pages as action links #1092](https://github.com/farmOS/farmOS/pull/1092)
 - [Add a bulk action for abandoning logs #1071](https://github.com/farmOS/farmOS/pull/1071)
