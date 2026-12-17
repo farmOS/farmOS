@@ -16,7 +16,7 @@ the same [requirements](https://drupal.org/docs/system-requirements).
 In addition to Drupal's basic requirements, farmOS has the following server
 dependencies. The [farmOS Docker images](/hosting/docker/) include these.
 
-- **PHP 8.4**
+- **PHP 8.5**
 - **PHP configuration** - The following PHP settings are recommended:
     - `memory_limit=256M`
     - `max_execution_time=240`

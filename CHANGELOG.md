@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- [farmOS v4.2 requires PHP 8.5 #1140](https://github.com/farmOS/farmOS/pull/1140)
 - [Update Drupal core to 11.5 #1136](https://github.com/farmOS/farmOS/pull/1136)
 - [Update PHP GEOS and GeoPHP #1138](https://github.com/farmOS/farmOS/pull/1138)
 
