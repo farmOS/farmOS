@@ -26,6 +26,6 @@
     </properties>
   </rule>
   <rule ref="PHPCompatibility"/>
-  <config name="testVersion" value="8.4-"/>
+  <config name="testVersion" value="8.5-"/>
   <rule ref="Internal.Tokenizer.Exception"><severity>0</severity></rule>
 </ruleset>
