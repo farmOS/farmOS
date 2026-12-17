@@ -54,7 +54,7 @@
         "ext-simplexml": "*",
         "itamair/geophp": "1.6",
         "league/commonmark": "^2.8",
-        "php": ">=8.4"
+        "php": "^8.4.29"
     },
     "extra": {
         "patchLevel": {

@@ -11,6 +11,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Update Log module to 4.0.3 to fix TypeError on log pages.
 
+### Security
+
+- Update PHP to [8.4.29](https://www.php.net/ChangeLog-8.php#8.4.29) for
+  [CVE-2026-150630](https://github.com/php/php-src/security/advisories/GHSA-q3c8-9r63-7m6r)
+  and
+  [CVE-2026-150691](https://github.com/php/php-src/security/advisories/GHSA-72xx-jh52-448m).
+
 ## [4.1.0] 2026-12-16
 
 This release updates Drupal core to 11.4, which introduces a change to some
