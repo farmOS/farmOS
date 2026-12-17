@@ -111,58 +111,6 @@ jobs:
           path: /tmp/farmos-dev-arm64v8.tar
           key: farmos-dev-arm64v8-${{ github.run_id }}
 
-  build-arm32:
-    name: Build Docker ARM32 images
-    # Pin to Ubuntu 22.04 to work around upstream issue with QEMU and binfmt.
-    # @see https://github.com/tonistiigi/binfmt/issues/215
-    runs-on: ubuntu-22.04-arm
-    steps:
-      # https://github.com/docker/setup-qemu-action
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
-      # https://github.com/docker/setup-buildx-action
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-      - name: Checkout the repository
-        uses: actions/checkout@v7
-      - name: Set default FARMOS_REPO and FARMOS_VERSION
-        run: |
-          echo "FARMOS_REPO=${GITHUB_REPOSITORY}" >> $GITHUB_ENV
-          echo "FARMOS_VERSION=${FARMOS_DEV_BRANCH}" >> $GITHUB_ENV
-      - name: Set FARMOS_VERSION for branch push event
-        if: github.event_name == 'push' && github.ref_type == 'branch'
-        run: echo "FARMOS_VERSION=${GITHUB_REF:11}" >> $GITHUB_ENV
-      - name: Set FARMOS_VERSION for tag push event
-        if: github.event_name == 'push' && github.ref_type == 'tag'
-        run: echo "FARMOS_VERSION=${GITHUB_REF:10}" >> $GITHUB_ENV
-      - name: Set FARMOS_VERSION and FARMOS_REPO for pull request event
-        if: github.event_name == 'pull_request'
-        run: |
-          echo "FARMOS_VERSION=${GITHUB_HEAD_REF}" >> $GITHUB_ENV
-          echo "FARMOS_REPO=${{ github.event.pull_request.head.repo.full_name }}" >> $GITHUB_ENV
-      # This builds the production/dev Docker images using the specified FARMOS_VERSION,
-      # but notably it does NOT override the default PROJECT_VERSION, so the
-      # farmOS Composer project dev branch is always used.
-      - name: Build and save the farmOS Docker image
-        run: |
-          COMMON_BUILD_ARGS="--load --build-arg FARMOS_REPO=https://github.com/${FARMOS_REPO} --build-arg FARMOS_VERSION=${FARMOS_VERSION} --platform linux/arm/v7 --provenance false"
-          PROD_IMG_NAME=${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-arm32v7
-          DEV_IMG_NAME=${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev-arm32v7
-          docker buildx build ${COMMON_BUILD_ARGS} -t ${PROD_IMG_NAME} docker
-          docker buildx build ${COMMON_BUILD_ARGS} -t ${DEV_IMG_NAME} --target dev docker
-          docker save ${PROD_IMG_NAME} > /tmp/farmos-arm32v7.tar
-          docker save ${DEV_IMG_NAME} > /tmp/farmos-dev-arm32v7.tar
-      - name: Cache the farmOS Docker image
-        uses: actions/cache@v5
-        with:
-          path: /tmp/farmos-arm32v7.tar
-          key: farmos-arm32v7-${{ github.run_id }}
-      - name: Cache the farmOS dev Docker image
-        uses: actions/cache@v5
-        with:
-          path: /tmp/farmos-dev-arm32v7.tar
-          key: farmos-dev-arm32v7-${{ github.run_id }}
-
   phpcs:
     name: PHP Codesniffer
     runs-on: ubuntu-latest
@@ -330,9 +278,7 @@ jobs:
     runs-on: ubuntu-latest
     needs:
       - build
-      # ARM images are built separately.
       - build-arm64
-      - build-arm32
       - phpcs
       - phpstan
       - rector
@@ -341,7 +287,6 @@ jobs:
       matrix:
         platform:
          - amd64
-         - arm32v7
          - arm64v8
     steps:
       - name: Set FARMOS_VERSION from previous output
@@ -406,12 +351,12 @@ jobs:
       - name: Create and publish the {DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH} manifest to Docker Hub
         if: github.ref_type == 'branch' && env.FARMOS_VERSION == env.FARMOS_DEV_BRANCH
         run: |
-          docker manifest create ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH} --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-amd64 --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-arm32v7 --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-arm64v8
+          docker manifest create ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH} --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-amd64 --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-arm64v8
           docker manifest push ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}
       - name: Create and publish the {DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev manifest to Docker Hub
         if: github.ref_type == 'branch' && env.FARMOS_VERSION == env.FARMOS_DEV_BRANCH
         run: |
-          docker manifest create ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev-amd64 --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev-arm32v7 --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev-arm64v8
+          docker manifest create ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev-amd64 --amend ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev-arm64v8
           docker manifest push ${DOCKER_IMG_PREFIX}:${FARMOS_DEV_BRANCH}-dev
       # Same conditional logic as in the publish-multi-arch-images step, except here we
       # are creating the multi-arch manifest pointing at the previously pushed image tags.
@@ -419,10 +364,10 @@ jobs:
       - name: Create and publish the {DOCKER_IMG_PREFIX}:{tag} manifest to Docker Hub
         if: github.ref_type == 'tag'
         run: |
-          docker manifest create ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }} --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-amd64 --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-arm32v7 --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-arm64v8
+          docker manifest create ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }} --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-amd64 --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-arm64v8
           docker manifest push ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}
           if echo ${{ env.FARMOS_VERSION }} | grep -Pq '^(?P<major>0|[1-9]\d*)\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*)(?:-(?P<prerelease>(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+(?P<buildmetadata>[0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$'; then
-            docker manifest create ${DOCKER_IMG_PREFIX}:latest --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-amd64 --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-arm32v7 --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-arm64v8
+            docker manifest create ${DOCKER_IMG_PREFIX}:latest --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-amd64 --amend ${DOCKER_IMG_PREFIX}:${{ env.FARMOS_VERSION }}-arm64v8
             docker manifest push ${DOCKER_IMG_PREFIX}:latest
             echo "ANNOUNCE_RELEASE=1" >> $GITHUB_ENV
           else
