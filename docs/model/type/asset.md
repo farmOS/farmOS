@@ -217,16 +217,17 @@ Categories differ from the "Asset Type" in a few ways:
 Categories are therefore a more flexible and dynamic method of organizing
 sets of Assets, regardless of type.
 
-Categories differ from "Flags" in that categories only apply to Assets. Flags
-can be applied to Assets, Plans, and Logs. Flags are intended to bring attention
-to an Asset, and are often highlighted in the UI. Flags may also be added and
-removed from an Asset (eg: adding/removing the "Needs review" flag), whereas
-categories will tend to be fixed.
+On the surface, categories and flags are similar features. However, they have
+three important differences:
 
-Flags are also more strictly defined and controlled than categories. Categories
-are Terms in the "Asset categories" vocabulary, so they can be added, edited,
-deleted, and rearranged through the UI. Flags must be defined in code by a
-module.
+1. Flags are intended to bring attention, and are often highlighted in the UI.
+   Flags may also be added and removed from an Asset (eg: adding/removing the
+   "Needs review" flag), whereas categories will tend to change infrequently.
+2. Flags are defined by farmOS modules so defining new ones is a more technical
+   task - whereas categories are taxonomy terms that can be added, edited,
+   deleted, and rearranged through the UI.
+3. Asset Categories are defined in a dedicated taxonomy whereas with Flags a
+   common set of flags can be applied to Assets, Plans, and Logs.
 
 #### Images
 

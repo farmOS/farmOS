@@ -17,7 +17,7 @@ Logs can be assigned to one or more person(s) in farmOS using the Log's *Owner*
 field. Users can view a list of all Logs assigned to them by navigating to their
 profile and then clicking the "Logs" tab.
 
-Logs can be also be categorized for organizing, sorting, and filtering your
+Logs can also be categorized for organizing, sorting, and filtering your
 Logs in ways that make sense to you, so you can find the Logs you need easily
 in the future.
 
