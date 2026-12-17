@@ -37,6 +37,7 @@ class CategorizeActionTest extends KernelTestBase {
     'farm_harvest',
     'farm_log',
     'farm_log_category',
+    'filter',
     'user',
     'state_machine',
     'system',

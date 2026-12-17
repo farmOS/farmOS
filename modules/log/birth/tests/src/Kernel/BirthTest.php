@@ -41,6 +41,7 @@ class BirthTest extends KernelTestBase {
     'farm_log_asset',
     'farm_parent',
     'file',
+    'filter',
     'geofield',
     'image',
     'options',

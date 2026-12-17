@@ -44,6 +44,7 @@ class InventoryTest extends KernelTestBase {
     'farm_log',
     'farm_log_quantity',
     'farm_unit',
+    'filter',
     'fraction',
     'log',
     'options',
