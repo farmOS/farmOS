@@ -41,6 +41,7 @@ class QuickFormTest extends KernelTestBase {
     'farm_quick',
     'farm_quick_test',
     'farm_unit',
+    'filter',
     'fraction',
     'log',
     'options',

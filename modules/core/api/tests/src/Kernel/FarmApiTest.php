@@ -55,6 +55,7 @@ class FarmApiTest extends KernelTestBase {
     'farm_role',
     'farm_unit',
     'file',
+    'filter',
     'fraction',
     'image',
     'jsonapi',
