@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Update Log module to 4.0.3 to fix TypeError on log pages.
+
 ## [4.1.0] 2026-12-16
 
 This release updates Drupal core to 11.4, which introduces a change to some

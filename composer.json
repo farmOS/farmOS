@@ -34,7 +34,7 @@
         "drupal/inline_entity_form": "^3.0@RC",
         "drupal/inspire_tree": "^1.0.6",
         "drupal/jsonapi_schema": "^1.0",
-        "drupal/log": "^4.0.2",
+        "drupal/log": "^4.0.3",
         "drupal/markdown": "^3.1",
         "drupal/migrate_plus": "^6.0.8",
         "drupal/migrate_source_csv": "^3.6",
