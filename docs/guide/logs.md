@@ -55,6 +55,10 @@ Input Logs are used to record resources that are put into an Asset. Fertilizer
 
 Harvest Logs are used to record harvests taken from an Asset.
 
+For example, if you pick 12 kg of tomatoes, create a Harvest Log linked to
+the Plant Asset you harvested from. Add a [Quantity](/guide/quantities/) with
+**Weight** as the measure, **12** as the value, and **kg** as the unit.
+
 In some cases, you may want to archive the Asset when a harvest is recorded
 (eg: harvesting a crop or slaughtering an animal). In other cases, one Asset
 may produce multiple harvests (eg: picking apples or collecting eggs).
