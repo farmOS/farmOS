@@ -482,6 +482,42 @@ class GroupTest extends KernelTestBase {
     // Assert that the first group has two recursive members.
     $first_group_recursive_members = $this->groupMembership->getGroupMembers([$first_group], TRUE);
     $this->assertCorrectAssets([$animal, $second_group], $first_group_recursive_members, TRUE, 'The first group has two recursive members.');
+
+    // Moving the outer group also moves the animal, even though the inner
+    // group has no movement log of its own.
+    $now = \Drupal::time()->getRequestTime();
+    $pasture = Asset::create([
+      'type' => 'pasture',
+      'name' => $this->randomMachineName(),
+    ]);
+    $pasture->save();
+    $movement = Log::create([
+      'type' => 'test',
+      'timestamp' => $now,
+      'status' => 'done',
+      'is_movement' => TRUE,
+      'asset' => ['target_id' => $first_group->id()],
+      'location' => ['target_id' => $pasture->id()],
+    ]);
+    $movement->save();
+    $this->assertCorrectAssets([$pasture], $this->assetLocation->getLocation($second_group));
+    $this->assertCorrectAssets([$pasture], $this->assetLocation->getLocation($animal));
+    $this->assertCorrectAssets([$first_group, $second_group, $animal], $this->assetLocation->getAssetsByLocation([$pasture]), TRUE);
+
+    // A later individual move takes precedence without changing the past.
+    $other_pasture = Asset::create([
+      'type' => 'pasture',
+      'name' => $this->randomMachineName(),
+    ]);
+    $other_pasture->save();
+    $individual = $movement->createDuplicate();
+    $individual->set('timestamp', $now + 1);
+    $individual->set('asset', $animal);
+    $individual->set('location', $other_pasture);
+    $individual->save();
+    $this->assertCorrectAssets([$other_pasture], $this->assetLocation->getLocation($animal, $now + 1));
+    $this->assertCorrectAssets([$first_group, $second_group], $this->assetLocation->getAssetsByLocation([$pasture], $now + 1), TRUE);
+    $this->assertCorrectAssets([$pasture], $this->assetLocation->getLocation($animal, $now));
   }
 
   /**
