@@ -54,7 +54,7 @@
         "ext-simplexml": "*",
         "itamair/geophp": "1.13",
         "league/commonmark": "^2.8",
-        "php": "^8.4.29"
+        "php": "^8.5"
     },
     "extra": {
         "patchLevel": {
@@ -75,7 +75,8 @@
                 "Issue #3342164: Remove implicit dependency on node module for gin content form.": "https://www.drupal.org/files/issues/2024-01-15/3342164-6.patch"
             },
             "drupal/markdown": {
-                "Issue #3647146: Warning during install: No default markdown parser set, using first available installed parser": "https://www.drupal.org/files/issues/2026-12-15/3647146-4.patch"
+                "Issue #3647146: Warning during install: No default markdown parser set, using first available installed parser": "https://www.drupal.org/files/issues/2026-12-15/3647146-4.patch",
+                "Issue #3622983: PHP 8.5: Using an object for ArrayIterator is deprecated": "https://git.drupalcode.org/project/markdown/-/commit/3a0ae3acaa79ae322f45750ab763fd5c80af1b77.diff"
             },
             "drupal/subrequests": {
                 "Issue #3524429: PHP 8.4 deprecation: Implicitly marking parameter as nullable": "https://git.drupalcode.org/issue/subrequests-3524429/-/commit/784ccfe8af7d803f392263d2dbf7dcd89f9566d5.patch"
