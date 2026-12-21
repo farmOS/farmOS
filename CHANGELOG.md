@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [Drop support for ARM32 (`linux/arm/v7`) Docker images #1139](https://github.com/farmOS/farmOS/pull/1139)
 
+### Fixed
+
+- [Evaluate each Data Stream notification independently #1147](https://github.com/farmOS/farmOS/pull/1147)
+
 ## [4.1.1] 2026-12-17
 
 ### Fixed

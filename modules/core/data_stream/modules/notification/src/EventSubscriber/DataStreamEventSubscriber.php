@@ -97,9 +97,9 @@ class DataStreamEventSubscriber implements EventSubscriberInterface {
       $state_key = $conditions_met ? 'activate_count' : 'deactivate_count';
       $new_state = $notification->incrementState($state_key);
 
-      // Bail if the notification is not in an active state.
+      // Skip this notification if it is not active or its conditions failed.
       if (!$conditions_met || empty($new_state['active'])) {
-        return;
+        continue;
       }
 
       // Determine if the notification delivery needs to be executed.
@@ -117,15 +117,15 @@ class DataStreamEventSubscriber implements EventSubscriberInterface {
         $execute_delivery = TRUE;
       }
 
-      // Bail if not executing delivery.
+      // Other notifications may still be due for delivery.
       if (empty($execute_delivery)) {
-        return;
+        continue;
       }
 
       // Include the condition summaries.
       $event->context['condition_summaries'] = $summaries;
 
-      // Else execute all configured delivery plugins.
+      // Execute all configured delivery plugins.
       /** @var \Drupal\data_stream_notification\Plugin\DataStream\NotificationDelivery\NotificationDeliveryInterface $delivery */
       foreach ($collections['delivery'] as $delivery) {
 
