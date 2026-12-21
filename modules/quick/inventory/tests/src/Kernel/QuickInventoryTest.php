@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\farm_quick_inventory\Kernel;
 
 use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Form\FormState;
 use Drupal\Tests\farm_quick\Kernel\QuickFormTestBase;
 use Drupal\asset\Entity\Asset;
 use Drupal\taxonomy\Entity\Term;
@@ -52,6 +53,39 @@ class QuickInventoryTest extends QuickFormTestBase {
       'farm_quantity_standard',
       'farm_unit',
     ]);
+  }
+
+  /**
+   * Tests access and recovery when the configured asset is deleted.
+   */
+  public function testDeletedAsset() {
+    $account = \Drupal::currentUser();
+    $plugin = \Drupal::service('plugin.manager.quick_form')->createInstance($this->quickFormId);
+    $equipment = Asset::create([
+      'name' => 'Tractor',
+      'type' => 'equipment',
+    ]);
+    $equipment->save();
+    $plugin->setConfiguration(['asset' => $equipment->id()]);
+    $access = $plugin->access($account);
+    $this->assertTrue($access->isAllowed());
+    $this->assertContains('asset:' . $equipment->id(), $access->getCacheTags());
+
+    // A missing default asset must not break menu access checks.
+    $equipment->delete();
+    $this->assertTrue($plugin->access($account)->isForbidden());
+
+    // The settings form explains how to restore access without a default.
+    $form_state = new FormState();
+    $form = $plugin->buildConfigurationForm([], $form_state);
+    $this->assertStringContainsString('no longer exists', (string) $form['asset']['#description']);
+    $form_state->setValues([
+      'asset' => NULL,
+      'inventory_adjustment' => 'reset',
+      'log_type' => 'observation',
+    ]);
+    $plugin->submitConfigurationForm($form, $form_state);
+    $this->assertTrue($plugin->access($account)->isAllowed());
   }
 
   /**
