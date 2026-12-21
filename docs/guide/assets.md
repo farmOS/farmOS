@@ -221,6 +221,9 @@ A "Basic" data stream type is provided, which stores data in the local database.
 Add-on modules can be written to integrate with other data storage systems, or
 provide custom sensor integrations.
 
+To receive an email when a reading crosses a threshold, see
+[Data stream notifications](data_stream.md).
+
 It is possible to assemble your own sensors with inexpensive components and
 send their data to farmOS without any soldering or programming.
 
