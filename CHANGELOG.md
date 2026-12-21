@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [Drop support for ARM32 (`linux/arm/v7`) Docker images #1139](https://github.com/farmOS/farmOS/pull/1139)
 
+### Fixed
+
+- Check all notifications on a Data Stream even when one does not send a message.
+
 ## [4.1.1] 2026-12-17
 
 ### Fixed
