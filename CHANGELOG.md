@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [Drop support for ARM32 (`linux/arm/v7`) Docker images #1139](https://github.com/farmOS/farmOS/pull/1139)
 
+### Fixed
+
+- [Prevent menu errors when an Inventory quick form references a deleted asset #1122](https://github.com/farmOS/farmOS/issues/1122)
+
 ## [4.1.1] 2026-12-17
 
 ### Fixed

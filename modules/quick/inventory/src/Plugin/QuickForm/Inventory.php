@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\farm_quick_inventory\Plugin\QuickForm;
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Cache\RefinableCacheableDependencyInterface;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormStateInterface;
@@ -59,10 +60,21 @@ class Inventory extends QuickFormBase implements ConfigurableQuickFormInterface 
 
     // Check to ensure the user has permission to create the configured log type
     // and view the configured asset.
-    $result = AccessResult::allowedIf($this->entityTypeManager->getAccessControlHandler('log')->createAccess($this->configuration['log_type'], $account));
+    $result = $this->entityTypeManager->getAccessControlHandler('log')->createAccess($this->configuration['log_type'], $account, [], TRUE);
     if (!empty($this->configuration['asset'])) {
+
+      // The configured asset may have been deleted since the form was saved.
       $asset = $this->entityTypeManager->getStorage('asset')->load($this->configuration['asset']);
-      $result = $result->andIf(AccessResult::allowedIf($asset->access('view')));
+      if (is_null($asset)) {
+        return AccessResult::forbidden();
+      }
+
+      $result = $result->andIf($asset->access('view', $account, TRUE));
+
+      // Invalidate cached menu access when the asset changes or is deleted.
+      if ($result instanceof RefinableCacheableDependencyInterface) {
+        $result->addCacheableDependency($asset);
+      }
     }
     return $result;
   }
@@ -390,6 +402,9 @@ class Inventory extends QuickFormBase implements ConfigurableQuickFormInterface 
     ];
     if (!empty($this->configuration['asset'])) {
       $form['asset']['#default_value'] = $this->entityTypeManager->getStorage('asset')->load($this->configuration['asset']);
+      if (is_null($form['asset']['#default_value'])) {
+        $form['asset']['#description'] = $this->t('The default asset no longer exists. To restore this quick form, select another asset or leave this field empty and save.');
+      }
     }
 
     // Units.
