@@ -85,6 +85,7 @@ The negative longitude indicates a point west of the prime meridian.
     "type": "asset--structure",
     "attributes": {
       "name": "Pump house",
+      "structure_type": "other",
       "is_fixed": true,
       "intrinsic_geometry": "POINT (-122.5 45.5)"
     }
