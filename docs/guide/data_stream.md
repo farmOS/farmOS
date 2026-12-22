@@ -27,12 +27,13 @@ in its URL. For example, the ID of `/data_stream/42` is `42`.
 
 ## Check when emails will arrive
 
-For readings of `31, 32, 33, 30, 31, 32`, farmOS sends two emails.
+Start with an inactive notification. For readings of
+`31, 32, 33, 30, 31, 32`, expect two emails, one at each `32`.
 
 - The first `32` activates the notification and sends an email. The next
   reading of `33` keeps it active without sending another email.
 - The reading of `30` makes it inactive because the condition is strictly
-  greater than 30.
+  greater than 30 and the deactivation threshold is one reading.
 - The next two readings above 30 activate it again and send a second email.
 
 To receive an email for every matching reading once the notification is
