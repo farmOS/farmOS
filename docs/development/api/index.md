@@ -75,14 +75,20 @@ farmOS assigns [UUIDs](https://en.wikipedia.org/wiki/Universally_unique_identifi
 farmOS uses Well-Known Text (WKT) for geometry values. In a WKT point,
 longitude comes first, followed by a space and then latitude.
 
-For example, to place a pump house at 122.5° W, 45.5° N, include these
-fields in `data.attributes` when creating the Structure Asset.
+To create a fixed Structure Asset at 122.5° W, 45.5° N, send a
+`POST` request to `/api/asset/structure` with the following JSON body.
+The negative longitude indicates a point west of the prime meridian.
 
 ```json
 {
-  "name": "Pump house",
-  "is_fixed": true,
-  "intrinsic_geometry": "POINT (-122.5 45.5)"
+  "data": {
+    "type": "asset--structure",
+    "attributes": {
+      "name": "Pump house",
+      "is_fixed": true,
+      "intrinsic_geometry": "POINT (-122.5 45.5)"
+    }
+  }
 }
 ```
 
