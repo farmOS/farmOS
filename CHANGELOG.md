@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Check all notifications on a Data Stream even when one does not send a message.
+- [Evaluate each Data Stream notification independently #1147](https://github.com/farmOS/farmOS/pull/1147)
 
 ## [4.1.1] 2026-12-17
 
