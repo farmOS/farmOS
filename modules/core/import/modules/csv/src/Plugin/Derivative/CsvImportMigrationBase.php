@@ -261,6 +261,15 @@ abstract class CsvImportMigrationBase extends DeriverBase implements ContainerDe
 
         // Term reference.
         elseif ($field_definition->getSetting('target_type') == 'taxonomy_term') {
+          // The term_lookup plugin cannot handle NULL, which is what an omitted
+          // CSV column provides. Multiple value fields are already handled
+          // below, so only skip empty values on single value fields.
+          if ($field_definition->getFieldStorageDefinition()->getCardinality() === 1) {
+            $process[] = [
+              'plugin' => 'skip_on_empty',
+              'method' => 'process',
+            ];
+          }
           $process[] = [
             'plugin' => 'term_lookup',
             'bundle' => $field_definition->getSetting('handler_settings')['target_bundles'],
