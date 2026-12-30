@@ -135,6 +135,19 @@ function plan_post_update_query_entity_type_definition(&$sandbox) {
 }
 
 /**
+ * Set the archived field default value to FALSE.
+ */
+function plan_post_update_archived_field_default_value(&$sandbox) {
+  $update_manager = \Drupal::entityDefinitionUpdateManager();
+  /** @var \Drupal\Core\Field\BaseFieldDefinition|null $storage_definition */
+  $storage_definition = $update_manager->getFieldStorageDefinition('archived', 'plan');
+  if (!is_null($storage_definition)) {
+    $storage_definition->setDefaultValue(FALSE);
+    $update_manager->updateFieldStorageDefinition($storage_definition);
+  }
+}
+
+/**
  * Implements hook_removed_post_updates().
  */
 function plan_removed_post_updates() {
