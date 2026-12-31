@@ -6,6 +6,7 @@ namespace Drupal\farm_ui_action\Hook;
 
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Hook\Attribute\Hook;
+use Drupal\farm_ui_action\Plugin\Menu\LocalAction\AddUserLog;
 
 /**
  * Action hook implementations for farm_ui_action.
@@ -70,9 +71,14 @@ class ActionHooks {
           $local_actions[$action_key]['appears_on'][] = 'farm.dashboard';
         }
 
-        // Show the "Add Log" action link on /user/%/logs, if available.
+        // Show the "Add Log" action link on /user/%/logs, if available. This is
+        // a copy, because it also selects that user as the owner of the log.
         if ($entity_type == 'log' && $this->moduleHandler->moduleExists('farm_ui_views')) {
-          $local_actions[$action_key]['appears_on'][] = 'view.farm_log.page_user';
+          $local_actions['farm.user.add_log'] = [
+            'id' => 'farm.user.add_log',
+            'class' => AddUserLog::class,
+            'appears_on' => ['view.farm_log.page_user'],
+          ] + $local_actions[$action_key];
         }
       }
     }
