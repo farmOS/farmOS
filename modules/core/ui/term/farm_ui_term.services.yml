@@ -1,0 +1,9 @@
+services:
+  _defaults:
+    autowire: true
+  farm_ui_term.event_subscriber:
+    class: Drupal\farm_ui_term\EventSubscriber\TermMergeEventSubscriber
+    arguments:
+      $referenceFinder: '@term_reference_change.reference_finder'
+    tags:
+      - { name: 'event_subscriber' }
