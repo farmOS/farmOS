@@ -47,11 +47,14 @@
       var changes = {}
       tree.on('node.drop', function(event, source, target, index) {
 
-        // Determine the new parent. If target is null, then it means that the
-        // child was moved to the root context, which either means the child
-        // will no longer have a parent, or if we are in the context of a
-        // specific asset's children, that asset will become the new parent.
-        var new_parent = (target === null) ? settings.asset_parent : target.asset_id
+        // Determine the new parent. This is not always the target, because a
+        // location can also be dropped above or below it. If there is no
+        // parent, then it means that the child was moved to the root context,
+        // which either means the child will no longer have a parent, or if we
+        // are in the context of a specific asset's children, that asset will
+        // become the new parent.
+        var parent = source.getParent()
+        var new_parent = parent ? parent.asset_id : settings.asset_parent
 
         // Create a change record, if one doesn't already exist.
         if (!changes.hasOwnProperty(source.id)) {
