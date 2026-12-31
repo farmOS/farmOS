@@ -103,4 +103,31 @@ class FarmEntityRevisionsTest extends KernelTestBase {
     return array_keys($result);
   }
 
+  /**
+   * Test that no revision is left without a name when the name is generated.
+   */
+  public function testLogNameRevisions(): void {
+    $storage = \Drupal::entityTypeManager()->getStorage('log');
+
+    // Check that all revisions of a log have a name.
+    $assert_named = function ($log, int $count) use ($storage) {
+      $ids = $this->revisionIds($log);
+      $this->assertCount($count, $ids);
+      foreach ($storage->loadMultipleRevisions($ids) as $revision) {
+        $this->assertNotEmpty($revision->label());
+      }
+    };
+
+    // Create a log without a name, save it again, and clear its name.
+    $log = $storage->create(['type' => 'test']);
+    $log->save();
+    $assert_named($log, 1);
+    $log->save();
+    $assert_named($log, 2);
+    $log = $storage->loadUnchanged($log->id());
+    $log->set('name', NULL);
+    $log->save();
+    $assert_named($log, 3);
+  }
+
 }
