@@ -148,7 +148,16 @@ class AssignActionForm extends ConfirmFormBase {
     // Filter out entities the user doesn't have access to.
     $inaccessible_entities = [];
     $accessible_entities = [];
-    foreach ($this->entities as $entity) {
+    $storage = $this->entityTypeManager->getStorage($this->entityType->id());
+    foreach ($this->entities as $queued_entity) {
+
+      // Reload the entity from storage, so that changes made since the action
+      // was started are not lost. Skip it if it was deleted.
+      /** @var \Drupal\Core\Entity\ContentEntityInterface|null $entity */
+      $entity = $storage->load($queued_entity->id());
+      if (!$entity) {
+        continue;
+      }
       if (!$entity->access('update', $this->currentUser())) {
         $inaccessible_entities[] = $entity;
         continue;
