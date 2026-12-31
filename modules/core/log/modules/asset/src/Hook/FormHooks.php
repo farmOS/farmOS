@@ -59,7 +59,6 @@ class FormHooks {
           $asset_field->appendItem($asset);
         }
       }
-      $entity->set('asset', $asset_ids);
     }
   }
 
