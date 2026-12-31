@@ -34,11 +34,11 @@ class FarmGroupMembersViewsAccessCheck implements AccessInterface {
 
     // Load the asset.
     $asset_storage = $this->entityTypeManager->getStorage('asset');
-    /** @var \Drupal\asset\Entity\AssetInterface $asset */
+    /** @var \Drupal\asset\Entity\AssetInterface|null $asset */
     $asset = $asset_storage->load($asset_id);
 
     // Allow access if the asset is a group.
-    $access = AccessResult::allowedIf($asset->bundle() == 'group');
+    $access = AccessResult::allowedIf($asset?->bundle() == 'group');
 
     // Invalidate the access result when assets are changed.
     $access->addCacheTags(["asset_list"]);

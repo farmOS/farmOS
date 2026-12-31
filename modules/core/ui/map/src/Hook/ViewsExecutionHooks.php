@@ -102,15 +102,19 @@ class ViewsExecutionHooks {
       $layer_group = $view->getBaseEntityType()->getCollectionLabel();
 
       // Get exposed filters.
-      /** @var array<string,string[]> $exposed_filters */
       $exposed_filters = $view->getExposedInput();
+
+      // Only use asset types that exist. This comes from the URL, so it can be
+      // a string or include anything.
+      $type_filter = array_filter((array) ($exposed_filters['type'] ?? []), 'is_string');
+      $type_filter = array_values(array_intersect($type_filter, array_keys($asset_bundles)));
 
       // Add multiple asset layers to the page of all assets.
       if ($view->current_display == 'page') {
 
         // Limit to filtered asset types.
-        if (!empty($exposed_filters['type'])) {
-          $filtered_bundles = array_intersect_key($asset_bundles, array_flip($exposed_filters['type']));
+        if (!empty($type_filter)) {
+          $filtered_bundles = array_intersect_key($asset_bundles, array_flip($type_filter));
         }
       }
 
@@ -118,13 +122,11 @@ class ViewsExecutionHooks {
       // This may happen via contextual filter on the "page_type" display, or
       // via the exposed "type" filter.
       $bundle_filters = [];
-      if ($view->current_display == 'page_type' && !empty($view->args[0])) {
+      if ($view->current_display == 'page_type' && !empty($view->args[0]) && isset($asset_bundles[$view->args[0]])) {
         $bundle_filters[] = $view->args[0];
       }
-      elseif (!empty($exposed_filters['type'])) {
-        foreach ($exposed_filters['type'] as $bundle) {
-          $bundle_filters[] = $bundle;
-        }
+      else {
+        $bundle_filters = $type_filter;
       }
 
       // Filter by bundle, if desired.
