@@ -10,6 +10,7 @@ use Drupal\Tests\farm_test\Traits\FarmAssetTestTrait;
 use Drupal\Tests\farm_test\Traits\FarmEntityCacheTestTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
 use Drupal\asset\Entity\Asset;
+use Drupal\asset\Entity\AssetInterface;
 use Drupal\farm_geo\Traits\WktTrait;
 use Drupal\log\Entity\Log;
 use PHPUnit\Framework\Attributes\Group;
@@ -761,6 +762,86 @@ class LocationTest extends KernelTestBase {
     $violations = $third_log->validate();
     $this->assertCount(1, $violations);
     $this->assertEquals($this->t('%asset cannot be located within itself.', ['%asset' => $this->locations[2]->label()]), $violations[0]->getMessage());
+  }
+
+  /**
+   * Test the geometry of assets in a location that moves.
+   */
+  public function testMovingLocation(): void {
+    $move = function (AssetInterface $asset, AssetInterface $location, int $timestamp) {
+      $log = Log::create([
+        'type' => 'movement',
+        'status' => 'done',
+        'timestamp' => $timestamp,
+        'is_movement' => TRUE,
+        'asset' => [$asset],
+        'location' => [$location],
+      ]);
+      $log->save();
+      return $log;
+    };
+    $create = function (bool $is_location) {
+      $asset = Asset::create([
+        'type' => 'object',
+        'name' => $this->randomMachineName(),
+        'is_fixed' => FALSE,
+        'is_location' => $is_location,
+      ]);
+      $asset->save();
+      return $asset;
+    };
+    $animal = $create(FALSE);
+    $coop = $create(TRUE);
+    $trailer = $create(TRUE);
+    $now = \Drupal::time()->getRequestTime();
+
+    // Put an animal in a coop that is in the first location.
+    $move($coop, $this->locations[0], $now - 100);
+    $log = $move($animal, $coop, $now - 90);
+    $this->assertEquals($this->polygons[0], $this->assetLocation->getGeometry($animal));
+
+    // Move the coop. The animal moves with it, but the log and the past do not
+    // change.
+    $this->populateEntityTestCache($animal);
+    $move($coop, $this->locations[1], $now - 80);
+    $this->assertEquals($this->polygons[1], $this->assetLocation->getGeometry($animal));
+    $this->assertEquals($this->polygons[0], $this->assetLocation->getGeometry($animal, $now - 85));
+    $this->assertEquals($this->polygons[0], $this->logLocation->getGeometry(Log::load($log->id())));
+    $this->assertEquals([$coop->id()], array_map(fn ($asset) => $asset->id(), $this->assetLocation->getLocation($animal)));
+    $this->assertEntityTestCache($animal, FALSE);
+
+    // Removing the coop from a movement log also updates what is in the coop.
+    $log = $move($coop, $this->locations[2], $now - 78);
+    $this->populateEntityTestCache($animal);
+    $log->set('asset', [$create(FALSE)]);
+    $log->save();
+    $this->assertEntityTestCache($animal, FALSE);
+    $this->assertEquals($this->polygons[1], $this->assetLocation->getGeometry($animal));
+
+    // Put the coop on a trailer, and move the trailer.
+    $move($trailer, $this->locations[0], $now - 75);
+    $move($coop, $trailer, $now - 70);
+    $this->assertEquals($this->polygons[0], $this->assetLocation->getGeometry($animal));
+    $move($trailer, $this->locations[2], $now - 60);
+    $this->assertEquals($this->polygons[2], $this->assetLocation->getGeometry($animal));
+
+    // Move the animal by itself.
+    $move($animal, $this->locations[1], $now - 50);
+    $this->assertEquals($this->polygons[1], $this->assetLocation->getGeometry($animal));
+    $move($trailer, $this->locations[0], $now - 40);
+    $this->assertEquals($this->polygons[1], $this->assetLocation->getGeometry($animal));
+
+    // Assets that are inside each other do not cause an endless loop. This is
+    // prevented by validation, but logs can be saved without it.
+    $first = $create(TRUE);
+    $second = $create(TRUE);
+    $third = $create(TRUE);
+    $move($first, $second, $now - 30);
+    $log = $move($second, $first, $now - 20);
+    $log->set('location', [$first, $third]);
+    $log->save();
+    $move($third, $this->locations[2], $now - 10);
+    $this->assertEquals($this->polygons[2], $this->assetLocation->getGeometry($first));
   }
 
 }

@@ -8,6 +8,7 @@ use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\asset\Entity\AssetInterface;
+use Drupal\farm_geo\Traits\WktTrait;
 use Drupal\farm_log\LogQueryFactoryInterface;
 use Drupal\log\Entity\LogInterface;
 
@@ -15,6 +16,15 @@ use Drupal\log\Entity\LogInterface;
  * Asset location logic.
  */
 class AssetLocation implements AssetLocationInterface {
+
+  use WktTrait;
+
+  /**
+   * The IDs of the logs that a geometry is being collected for, as keys.
+   *
+   * @var array
+   */
+  protected array $currentLogs = [];
 
   /**
    * The name of the asset intrinsic geometry field.
@@ -95,7 +105,12 @@ class AssetLocation implements AssetLocationInterface {
       return FALSE;
     }
 
-    // Return emptiness of the log's location reference.
+    // If a location moved since, use where it is now.
+    if ($this->hasMovedLocation($log, $timestamp)) {
+      return $this->getLocationGeometry($log, $timestamp) !== '';
+    }
+
+    // Return emptiness of the log's geometry.
     return $this->logLocation->hasGeometry($log);
   }
 
@@ -135,8 +150,74 @@ class AssetLocation implements AssetLocationInterface {
       return '';
     }
 
+    // If a location moved since, use where it is now.
+    if ($this->hasMovedLocation($log, $timestamp)) {
+      return $this->getLocationGeometry($log, $timestamp);
+    }
+
     // Return the log's geometry.
     return $this->logLocation->getGeometry($log);
+  }
+
+  /**
+   * Check if a location in a movement log was moved itself after that log.
+   *
+   * The geometry of a log is copied from its locations when it is saved, so it
+   * is out of date once a location that isn't fixed is moved.
+   *
+   * @param \Drupal\log\Entity\LogInterface $log
+   *   The movement log.
+   * @param int|null $timestamp
+   *   Include movements up to this time. Defaults to the current time.
+   *
+   * @return bool
+   *   TRUE if a location, or a location that it is in, moved later.
+   */
+  protected function hasMovedLocation(LogInterface $log, $timestamp = NULL): bool {
+    $checked = [];
+    $locations = $this->logLocation->getLocation($log);
+    while ($location = array_shift($locations)) {
+      if (isset($checked[$location->id()]) || $this->isFixed($location)) {
+        continue;
+      }
+      $checked[$location->id()] = TRUE;
+      $movement = $this->getMovementLog($location, $timestamp);
+      if (empty($movement)) {
+        continue;
+      }
+      $order = [(int) $movement->get('timestamp')->value, (int) $movement->id()];
+      if ($order > [(int) $log->get('timestamp')->value, (int) $log->id()]) {
+        return TRUE;
+      }
+      array_push($locations, ...$this->logLocation->getLocation($movement));
+    }
+    return FALSE;
+  }
+
+  /**
+   * Get the combined geometry of the locations in a movement log.
+   *
+   * @param \Drupal\log\Entity\LogInterface $log
+   *   The movement log.
+   * @param int|null $timestamp
+   *   Get the geometry at this time. Defaults to the current time.
+   *
+   * @return string
+   *   The geometry in WKT format, or an empty string.
+   */
+  protected function getLocationGeometry(LogInterface $log, $timestamp = NULL): string {
+    // Use the geometry of the log if this is called again for the same log,
+    // because its locations are inside each other.
+    if (isset($this->currentLogs[$log->id()])) {
+      return (string) $this->logLocation->getGeometry($log);
+    }
+    $this->currentLogs[$log->id()] = TRUE;
+    $geometries = [];
+    foreach ($this->logLocation->getLocation($log) as $location) {
+      $geometries[] = $this->getGeometry($location, $timestamp);
+    }
+    unset($this->currentLogs[$log->id()]);
+    return $this->combineWkt(array_filter($geometries));
   }
 
   /**

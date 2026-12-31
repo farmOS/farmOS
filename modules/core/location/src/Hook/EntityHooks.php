@@ -228,16 +228,28 @@ class EntityHooks {
     // @todo Only invalidate cache if the movement log changes the asset's current location. This might be different for each asset.
     $tags = [];
 
+    // Include assets currently referenced by the log.
+    $assets = $log->get('asset')->referencedEntities();
+
     // Include assets that were previously referenced.
     if (!empty($log->getOriginal())) {
-      foreach ($log->getOriginal()->get('asset')->referencedEntities() as $asset) {
-        array_push($tags, ...$asset->getCacheTags());
-      }
+      array_push($assets, ...$log->getOriginal()->get('asset')->referencedEntities());
+    }
+    foreach ($assets as $asset) {
+      array_push($tags, ...$asset->getCacheTags());
     }
 
-    // Include assets currently referenced by the log.
-    foreach ($log->get('asset')->referencedEntities() as $asset) {
-      array_push($tags, ...$asset->getCacheTags());
+    // Include what is in those assets, because it moves with them.
+    $checked = [];
+    while ($assets) {
+      $locations = array_filter($assets, fn ($asset) => !isset($checked[$asset->id()]));
+      foreach ($locations as $location) {
+        $checked[$location->id()] = TRUE;
+      }
+      $assets = $this->assetLocation->getAssetsByLocation($locations);
+      foreach ($assets as $asset) {
+        array_push($tags, ...$asset->getCacheTags());
+      }
     }
 
     // Invalidate the cache tags.
