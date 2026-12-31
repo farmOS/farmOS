@@ -74,7 +74,7 @@ class ContentEntityGeometryNormalizer implements NormalizerInterface, Serializer
 
     // Add entity notes as the description.
     if ($entity->hasField('notes')) {
-      $notes = $entity->get('notes')->first()->getValue();
+      $notes = $entity->get('notes')->first()?->getValue();
       if (!empty($notes['value'])) {
         $properties['description'] = $notes['value'];
       }

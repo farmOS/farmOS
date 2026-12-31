@@ -68,7 +68,7 @@ trait WktTrait {
       $multigeometries = [
         'GeometryCollection',
         'MultiPoint',
-        'MultiLineSting',
+        'MultiLineString',
         'MultiPolygon',
       ];
       if (in_array($geometry->geometryType(), $multigeometries)) {
