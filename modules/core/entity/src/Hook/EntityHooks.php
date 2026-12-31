@@ -122,8 +122,10 @@ class EntityHooks {
     $entity_type = $entity->get($entity->getEntityType()->getKey('bundle'))->entity;
     if ($entity_type instanceof RevisionableEntityBundleInterface && $entity_type->shouldCreateNewRevision() && $entity->getEntityType()->isRevisionable()) {
 
-      // Always create a new revision.
-      $entity->setNewRevision(TRUE);
+      // Always create a new revision. The exception is when the log module
+      // saves a log again, right after it was saved without a name, to generate
+      // one. That should not leave a revision without a name behind.
+      $entity->setNewRevision(!$this->isNamingLog($entity));
 
       // Always consider revision translations affected. Without this, if an
       // entity is saved with a revision log message, but without any changes to
@@ -141,6 +143,23 @@ class EntityHooks {
       $entity->setRevisionUserId($this->currentUser->id());
       $entity->setRevisionCreationTime($this->time->getRequestTime());
     }
+  }
+
+  /**
+   * Check if the log module is saving a log again to give it a name.
+   *
+   * @param \Drupal\Core\Entity\FieldableEntityInterface $entity
+   *   The entity that is being saved.
+   *
+   * @return bool
+   *   TRUE if this is a log with a name, and it was last saved without one.
+   */
+  protected function isNamingLog(FieldableEntityInterface $entity): bool {
+    if ($entity->getEntityTypeId() !== 'log' || $entity->isNew()) {
+      return FALSE;
+    }
+    $original = $entity->getOriginal();
+    return !empty($original) && $original->get('name')->isEmpty() && !$entity->get('name')->isEmpty();
   }
 
 }
