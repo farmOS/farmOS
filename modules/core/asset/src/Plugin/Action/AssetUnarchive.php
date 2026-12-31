@@ -34,6 +34,17 @@ class AssetUnarchive extends EntityActionBase {
     $archived = $asset->get('archived')->value;
     if ($archived) {
       $asset->set('archived', FALSE);
+
+      // Validate the asset before saving.
+      if ($asset->validate()->count() > 0) {
+        $asset->set('archived', TRUE);
+        $this->messenger()->addWarning($this->t('Could not unarchive <a href=":entity_link">%entity_label</a>: validation failed.', [
+          ':entity_link' => $asset->toUrl()->setAbsolute()->toString(),
+          '%entity_label' => (string) $asset->label(),
+        ]));
+        return;
+      }
+
       $asset->setNewRevision(TRUE);
       $asset->setRevisionLogMessage($this->t('Unarchived')->render());
       $asset->save();
