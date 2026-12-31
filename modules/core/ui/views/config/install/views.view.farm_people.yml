@@ -532,8 +532,12 @@ display:
         options:
           perm: 'access user profiles'
       cache:
-        type: tag
-        options: {  }
+        type: time
+        options:
+          results_lifespan: 60
+          results_lifespan_custom: 0
+          output_lifespan: 60
+          output_lifespan_custom: 0
       empty:
         area_text_custom:
           id: area_text_custom
@@ -769,7 +773,7 @@ display:
       footer: {  }
       display_extenders: {  }
     cache_metadata:
-      max-age: -1
+      max-age: 60
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
@@ -1041,7 +1045,7 @@ display:
         filter_groups: false
       display_extenders: {  }
     cache_metadata:
-      max-age: -1
+      max-age: 60
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'
@@ -1057,7 +1061,7 @@ display:
       display_extenders: {  }
       path: people
     cache_metadata:
-      max-age: -1
+      max-age: 60
       contexts:
         - 'languages:language_content'
         - 'languages:language_interface'

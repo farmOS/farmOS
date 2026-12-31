@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [Evaluate each Data Stream notification independently #1147](https://github.com/farmOS/farmOS/pull/1147)
 - [Fix archived field default value mismatch for assets and plans #1148](https://github.com/farmOS/farmOS/pull/1148)
+- [Keep the People page's last access times up to date #885](https://github.com/farmOS/farmOS/issues/885)
 
 ## [4.1.1] 2026-12-17
 
