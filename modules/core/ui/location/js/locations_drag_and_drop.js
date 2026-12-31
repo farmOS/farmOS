@@ -80,6 +80,100 @@
         $('input[name=changes]').val(JSON.stringify(changes))
       })
 
+      // Browsers do not send drag events for touches, so translate them. A drag
+      // starts on the name of a location, so that the page can still be
+      // scrolled by touching anything else.
+      var treeElement = document.querySelector('.locations-tree')
+      var touchDrag = null
+      var sendDragEvent = function(type, element, touch) {
+        element.dispatchEvent(new DragEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          clientX: touch.clientX,
+          clientY: touch.clientY,
+          dataTransfer: touchDrag.dataTransfer,
+        }))
+      }
+      var findTouch = function(touches) {
+        return Array.from(touches).find(function(touch) {
+          return touchDrag && touch.identifier === touchDrag.identifier
+        })
+      }
+      var endTouchDrag = function(event, drop) {
+        // Ignore other fingers than the one that is dragging.
+        var touch = findTouch(event.changedTouches)
+        if (!touch) {
+          return
+        }
+        if (touchDrag.started) {
+          event.preventDefault()
+          if (touchDrag.over) {
+            sendDragEvent(drop ? 'drop' : 'dragleave', touchDrag.over, touch)
+          }
+          sendDragEvent('dragend', touchDrag.source, touch)
+        }
+        touchDrag = null
+      }
+      treeElement.addEventListener('touchstart', function(event) {
+        if (touchDrag || !dragAndDropEnabled || event.touches.length !== 1) {
+          return
+        }
+        var source = event.target.closest('a.title')
+        if (source) {
+          var touch = event.touches[0]
+          touchDrag = {
+            source: source,
+            over: null,
+            started: false,
+            identifier: touch.identifier,
+            x: touch.clientX,
+            y: touch.clientY,
+            dataTransfer: new DataTransfer(),
+          }
+        }
+      })
+      treeElement.addEventListener('touchmove', function(event) {
+        var touch = findTouch(event.changedTouches)
+        if (!touch) {
+          return
+        }
+        event.preventDefault()
+
+        // Ignore small movements, so that a tap is not a drag.
+        if (!touchDrag.started) {
+          if (Math.hypot(touch.clientX - touchDrag.x, touch.clientY - touchDrag.y) < 8) {
+            return
+          }
+          touchDrag.started = true
+          sendDragEvent('dragstart', touchDrag.source, touch)
+        }
+
+        // Find the location under the finger.
+        var element = document.elementFromPoint(touch.clientX, touch.clientY)
+        var over = element && treeElement.contains(element) ? element.closest('a.title') : null
+        if (over === touchDrag.source) {
+          over = null
+        }
+        if (over !== touchDrag.over) {
+          if (touchDrag.over) {
+            sendDragEvent('dragleave', touchDrag.over, touch)
+          }
+          if (over) {
+            sendDragEvent('dragenter', over, touch)
+          }
+          touchDrag.over = over
+        }
+        if (over) {
+          sendDragEvent('dragover', over, touch)
+        }
+      }, { passive: false })
+      treeElement.addEventListener('touchend', function(event) {
+        endTouchDrag(event, true)
+      })
+      treeElement.addEventListener('touchcancel', function(event) {
+        endTouchDrag(event, false)
+      })
+
       // Link to locations when drag and drop is disabled.
       tree.on('node.click', function(event, node) {
         event.preventDefault()
