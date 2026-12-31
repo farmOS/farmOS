@@ -64,7 +64,7 @@ class AddEntity extends LocalActionDefault {
     $bundle = $this->getBundle($route_match);
 
     // Get the bundle label.
-    $bundle_label = $this->entityTypeManager->getStorage($entity_type->getBundleEntityType())->load($bundle)->label();
+    $bundle_label = $this->entityTypeManager->getStorage($entity_type->getBundleEntityType())->load($bundle)?->label() ?? $bundle;
 
     // Build the link title.
     return $this->t('Add @entity_type: @bundle', ['@entity_type' => $entity_type_label, '@bundle' => $bundle_label])->render();
