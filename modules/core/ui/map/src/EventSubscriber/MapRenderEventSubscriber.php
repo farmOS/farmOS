@@ -85,9 +85,7 @@ class MapRenderEventSubscriber implements EventSubscriberInterface {
 
           // Load the map layer style.
           /** @var \Drupal\farm_map\Entity\LayerStyleInterface|null $layer_style */
-          if ($layer_style = $this->layerStyleLoader->load(['asset_type' => $type->id()])) {
-            $color = $layer_style->get('color');
-          }
+          $layer_style = $this->layerStyleLoader->load(['asset_type' => $type->id()]);
 
           // Add layer for the asset type.
           $layers[$type->id()] = [
@@ -95,7 +93,7 @@ class MapRenderEventSubscriber implements EventSubscriberInterface {
             'label' => $type->label(),
             'asset_type' => $type->id(),
             'filters' => $filters,
-            'color' => $color ?? 'orange',
+            'color' => $layer_style?->get('color') ?? 'orange',
             'zoom' => TRUE,
           ];
         }

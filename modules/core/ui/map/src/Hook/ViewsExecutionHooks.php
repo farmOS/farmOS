@@ -152,9 +152,7 @@ class ViewsExecutionHooks {
         $type = AssetType::load($bundle);
 
         // Load the map layer style.
-        if ($layer_style = $this->layerStyleLoader->load(['asset_type' => $bundle])) {
-          $color = $layer_style->get('color');
-        }
+        $layer_style = $this->layerStyleLoader->load(['asset_type' => $bundle]);
 
         // Add layer for the asset type.
         $asset_layers['full']['full_' . $bundle] = [
@@ -162,7 +160,7 @@ class ViewsExecutionHooks {
           'label' => $bundle_info['label'],
           'asset_type' => $bundle,
           'filters' => $exposed_filters,
-          'color' => $color ?? 'orange',
+          'color' => $layer_style?->get('color') ?? 'orange',
           'zoom' => TRUE,
         ];
       }

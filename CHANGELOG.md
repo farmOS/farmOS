@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [Fix archived field default value mismatch for assets and plans #1148](https://github.com/farmOS/farmOS/pull/1148)
 - [Prevent menu errors when an Inventory quick form references a deleted asset #1144](https://github.com/farmOS/farmOS/pull/1144)
 
+### Fixed
+
+- [Fix installing farm_ui_map alone and map layer colors #1153](https://github.com/farmOS/farmOS/issues/1153)
+
 ## [4.1.1] 2026-12-17
 
 ### Fixed
