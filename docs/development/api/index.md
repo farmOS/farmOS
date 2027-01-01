@@ -70,6 +70,34 @@ information, but both are "Logs" (events).
 farmOS assigns [UUIDs](https://en.wikipedia.org/wiki/Universally_unique_identifier)
 (universally unique identifiers) to all resources, and uses them in the API.
 
+### Geometry
+
+farmOS uses Well-Known Text (WKT) for geometry values. In a WKT point,
+longitude comes first, followed by a space and then latitude.
+
+To create a fixed Structure Asset at 122.5° W, 45.5° N, send a
+`POST` request to `/api/asset/structure` with the following JSON body.
+The negative longitude indicates a point west of the prime meridian.
+
+```json
+{
+  "data": {
+    "type": "asset--structure",
+    "attributes": {
+      "name": "Pump house",
+      "structure_type": "other",
+      "is_fixed": true,
+      "intrinsic_geometry": "POINT (-122.5 45.5)"
+    }
+  }
+}
+```
+
+In the response, read the Asset's current geometry from
+`data.attributes.geometry.value`. For a fixed Asset, this is the WKT you
+sent in `intrinsic_geometry`. For a movable Asset, farmOS determines the
+current geometry from [movement Logs](../../model/logic/location.md#movable-assets).
+
 ## JSON Schema
 
 [JSON Schema](https://json-schema.org/) is used to describe the available API
