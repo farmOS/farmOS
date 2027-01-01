@@ -150,3 +150,16 @@ function asset_post_update_entity_type_definition(&$sandbox) {
   // Update the entity type definition.
   $manager->updateEntityType($entity_type);
 }
+
+/**
+ * Set the archived field default value to FALSE.
+ */
+function asset_post_update_archived_field_default_value(&$sandbox) {
+  $update_manager = \Drupal::entityDefinitionUpdateManager();
+  /** @var \Drupal\Core\Field\BaseFieldDefinition|null $storage_definition */
+  $storage_definition = $update_manager->getFieldStorageDefinition('archived', 'asset');
+  if (!is_null($storage_definition)) {
+    $storage_definition->setDefaultValue(FALSE);
+    $update_manager->updateFieldStorageDefinition($storage_definition);
+  }
+}

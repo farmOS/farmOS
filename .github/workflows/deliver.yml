@@ -17,12 +17,16 @@ on:
 env:
   FARMOS_DEV_BRANCH: 4.x
   DOCKER_IMG_PREFIX: farmos/farmos
+  # Pin both architectures to the same Ubuntu release and update them together
+  # to keep tooling versions consistent across the workflow.
+  UBUNTU_AMD64_RUNNER: &ubuntu-amd64-runner ubuntu-26.04
+  UBUNTU_ARM64_RUNNER: &ubuntu-arm64-runner ubuntu-26.04-arm
 
 jobs:
 
   build:
     name: Build Docker AMD64 images
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     steps:
       - name: Checkout the repository
         uses: actions/checkout@v7
@@ -69,7 +73,7 @@ jobs:
 
   build-arm64:
     name: Build Docker ARM64 images
-    runs-on: ubuntu-22.04-arm
+    runs-on: *ubuntu-arm64-runner
     steps:
       - name: Checkout the repository
         uses: actions/checkout@v7
@@ -113,7 +117,7 @@ jobs:
 
   phpcs:
     name: PHP Codesniffer
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     needs: build
     steps:
       - name: Restore the farmOS dev Docker image from cache
@@ -128,7 +132,7 @@ jobs:
 
   phpstan:
     name: PHPStan
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     needs: build
     steps:
       - name: Restore the farmOS dev Docker image from cache
@@ -143,7 +147,7 @@ jobs:
 
   rector:
     name: Rector
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     needs: build
     steps:
       - name: Restore the farmOS dev Docker image from cache
@@ -158,7 +162,7 @@ jobs:
 
   test:
     name: Run PHPUnit tests
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     needs: build
     strategy:
       fail-fast: false
@@ -232,7 +236,7 @@ jobs:
     # We only create a release if this is a tag push event to the official
     # repository.
     if: github.repository == 'farmOS/farmOS' && github.event_name == 'push' && github.ref_type == 'tag'
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     needs:
       - build
       - phpcs
@@ -275,7 +279,7 @@ jobs:
     # We only publish to Docker Hub if this is a tag or dev branch push event
     # to the official repository.
     if: github.repository == 'farmOS/farmOS' && github.event_name == 'push' && (github.ref_type == 'tag' || (github.ref_type == 'branch' && needs.build.outputs.farmos_version == needs.build.outputs.farmos_dev_branch))
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     needs:
       - build
       - build-arm64
@@ -335,7 +339,7 @@ jobs:
     # We only publish to Docker Hub if this is a tag or dev branch push event
     # to the official repository.
     if: github.repository == 'farmOS/farmOS' && github.event_name == 'push' && (github.ref_type == 'tag' || (github.ref_type == 'branch' && needs.build.outputs.farmos_version == needs.build.outputs.farmos_dev_branch))
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     needs:
       - build
       - publish-multi-arch-images
@@ -392,7 +396,7 @@ jobs:
   announce-discourse:
     name: Announce new release on farmOS.discourse.group
     if: needs.publish-manifest.outputs.announce
-    runs-on: ubuntu-latest
+    runs-on: *ubuntu-amd64-runner
     needs:
       - build
       - release

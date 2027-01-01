@@ -152,6 +152,62 @@ class EmailDeliveryTest extends DataStreamTestBase {
   }
 
   /**
+   * Tests independent delivery for two notifications on the same stream.
+   */
+  public function testMultipleNotifications() {
+
+    // Send only once while each notification is active. The existing
+    // notification matches values between 0 and 20.
+    $this->dataStreamNotification->set('delivery_interval', 0)->save();
+    $other = DataStreamNotification::create([
+      'id' => 'other',
+      'label' => 'Other',
+      'data_stream' => $this->dataStream->id(),
+      'activation_threshold' => 1,
+      'deactivation_threshold' => 1,
+      'condition_operator' => 'or',
+      'condition' => [
+        [
+          'type' => 'numeric',
+          'condition' => '>',
+          'threshold' => 5,
+        ],
+      ],
+      'delivery_interval' => 0,
+      'delivery' => [
+        [
+          'type' => 'email',
+          'email' => ['other@example.com'],
+        ],
+      ],
+    ]);
+    $other->save();
+
+    // At 4 only the first notification matches. At 10 both match, but only
+    // the second is newly active. At 25 the first resets, so it can send
+    // again at 10. Neither rule should prevent the other from running.
+    $uri = '/api/data_stream/' . $this->dataStream->uuid() . '/data';
+    $readings = [
+      [4, 1, 'test@test.com'],
+      [10, 2, 'other@example.com'],
+      [25, 2, 'other@example.com'],
+      [10, 3, 'test@test.com'],
+      [0, 3, 'test@test.com'],
+    ];
+    foreach ($readings as [$value, $count, $last_recipient]) {
+      $data = [$this->dataStream->label() => $value];
+      $request = Request::create($uri, 'POST', ['private_key' => $this->dataStream->getPrivateKey()], [], [], [], Json::encode($data));
+      $this->assertEquals(201, $this->processRequest($request)->getStatusCode());
+      $this->assertCount($count, $this->getMails());
+      $this->assertMail('to', $last_recipient);
+    }
+
+    // Both notifications must reset even if the first condition fails.
+    $this->assertFalse($this->dataStreamNotification->isActive());
+    $this->assertFalse($other->isActive());
+  }
+
+  /**
    * Integration test of the email delivery plugin.
    */
   public function testEmailDeliveryIntegration() {
