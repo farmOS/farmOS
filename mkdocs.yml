@@ -4,6 +4,7 @@ nav:
     - Introduction: guide/index.md
     - Mapping locations: guide/mapping.md
     - Managing assets: guide/assets.md
+    - Data stream notifications: guide/data_stream.md
     - Logging events: guide/logs.md
     - Movements and location: guide/location.md
     - Quantities: guide/quantities.md

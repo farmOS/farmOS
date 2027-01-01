@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- [Add a user guide for Data Stream email notifications #1145](https://github.com/farmOS/farmOS/pull/1145)
+
 ### Changed
 
 - [Update Drupal core to 11.5 #1136](https://github.com/farmOS/farmOS/pull/1136)
